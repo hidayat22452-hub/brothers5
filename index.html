@@ -23,121 +23,219 @@
 
   <!-- Header Utama -->
   <header class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-2">
       <div>
         <h1 class="text-lg sm:text-xl font-bold tracking-tight">Checklist Fasilitas Terminal 3</h1>
         <p class="text-xs text-teal-100 mt-0.5">Area Internasional • Pelaporan & Evidence</p>
       </div>
-      <span class="bg-white/20 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30">
-        Dinas PS
-      </span>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="bukaSidebarData()"
+          class="bg-white text-teal-700 hover:bg-teal-50 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm transition-all flex items-center gap-1.5">
+          <span>📋</span>
+          <span>Data Terisi</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 mt-6">
+  <!-- Sidebar Drawer Khusus Tampilan Data yang Telah Diisi -->
+  <div id="sidebarBackdrop" onclick="tutupSidebarData()"
+    class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+
+  <aside id="sidebarDataDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full sm:w-[460px] md:w-[520px] bg-white dark:bg-slate-800 shadow-2xl border-l border-slate-200 dark:border-slate-700 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+
+    <!-- Header Sidebar -->
+    <div class="bg-gradient-to-r from-teal-700 to-cyan-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
+      <div>
+        <h2 class="text-base font-bold flex items-center gap-2">
+          <span>📊</span> Data Checklist Tersimpan
+        </h2>
+        <p id="sidebarSubtitleSheet" class="text-xs text-teal-100 mt-0.5">Memuat sheet...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="muatDataSidebar()" title="Refresh Data"
+          class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+          🔄
+        </button>
+        <button type="button" onclick="tutupSidebarData()"
+          class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter & Ringkasan Statistik -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 space-y-3 shrink-0">
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Sheet</label>
+          <select id="sidebarSelectSheet" onchange="muatDataSidebar()"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-500">
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Filter Area</label>
+          <select id="sidebarFilterArea" onchange="renderKontenSidebar()"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="ALL">Semua Area</option>
+            <option value="Check In">1. Check In</option>
+            <option value="Boarding Lounge">2. Boarding Lounge</option>
+            <option value="Arrival">3. Arrival</option>
+            <option value="AIRSIDE">4. AIRSIDE</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Filter Jam Sibuk</label>
+          <select id="sidebarFilterJam" onchange="renderKontenSidebar()"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="ALL">Semua Jam</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Filter Status</label>
+          <select id="sidebarFilterStatus" onchange="renderKontenSidebar()"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="ALL">Semua Status</option>
+            <option value="✓">✓ Normal</option>
+            <option value="X">X Kendala</option>
+            <option value="CLOSE">CLOSE</option>
+            <option value="EVIDENCE_ONLY">Sudah Ada Foto</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Ringkasan Angka -->
+      <div class="grid grid-cols-4 gap-2 pt-1">
+        <div class="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-center">
+          <div id="statNormal" class="text-sm font-extrabold text-emerald-600">0</div>
+          <div class="text-[10px] text-slate-500">✓ Normal</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-center">
+          <div id="statKendala" class="text-sm font-extrabold text-amber-500">0</div>
+          <div class="text-[10px] text-slate-500">X Kendala</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-center">
+          <div id="statClose" class="text-sm font-extrabold text-red-600">0</div>
+          <div class="text-[10px] text-slate-500">CLOSE</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-center">
+          <div id="statFoto" class="text-sm font-extrabold text-teal-600">0</div>
+          <div class="text-[10px] text-slate-500">📷 Foto</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daftar Isi Data (Scrollable) -->
+    <div id="sidebarDataList" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+      <div class="text-center text-xs text-slate-400 py-10">Klik tombol Data Terisi untuk memuat data...</div>
+    </div>
+  </aside>
+
+  <!-- Konten Utama -->
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
     <!-- Kotak Notifikasi / Alert -->
-    <div id="alertBox" class="hidden mb-5 p-4 rounded-xl border text-sm flex items-start gap-3 shadow-sm transition-all">
-      <span id="alertIcon" class="text-lg"></span>
-      <div class="flex-1">
-        <h3 id="alertTitle" class="font-bold"></h3>
-        <p id="alertMessage" class="mt-0.5 opacity-90"></p>
+    <div id="alertBox" class="hidden rounded-2xl p-4 border shadow-sm flex items-start justify-between gap-3">
+      <div>
+        <h3 id="alertTitle" class="text-sm font-bold">Informasi</h3>
+        <p id="alertMsg" class="text-xs mt-0.5 leading-relaxed"></p>
       </div>
       <button type="button" onclick="tutupAlert()" class="text-xs font-bold opacity-70 hover:opacity-100">✕</button>
     </div>
 
-    <form id="checklistForm" class="space-y-6">
-
-      <!-- Kartu Konfigurasi URL API Apps Script (Khusus Akses dari GitHub Pages) -->
-      <section id="githubApiCard" class="hidden bg-slate-800 text-slate-100 rounded-2xl shadow-sm border border-slate-700 p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-          <div class="flex items-center gap-2">
-            <span class="text-base">🔗</span>
-            <h2 class="text-xs sm:text-sm font-bold text-teal-400">Koneksi Database Google Apps Script (GitHub Pages)</h2>
-          </div>
-          <span id="statusKoneksiBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 w-fit">
-            Belum Terhubung
-          </span>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input type="url" id="gasWebAppUrlInput" placeholder="Tempel URL Web App Apps Script (https://script.google.com/macros/s/.../exec)"
-            class="flex-1 rounded-xl border border-slate-600 bg-slate-900/80 px-3.5 py-2 text-xs text-slate-100 focus:ring-2 focus:ring-teal-500 outline-none">
-          <button type="button" onclick="simpanUrlGas()"
-            class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white transition-all">
-            Simpan & Hubungkan
-          </button>
-        </div>
-      </section>
-
-      <!-- Kartu 0: Manajemen Sheet (Pilih, Tambah, & Rename Sheet) -->
-      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3 mb-4">
-          <h2 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex items-center justify-center text-xs font-extrabold">📄</span>
-            Pengaturan Sheet Spreadsheet
+    <!-- Panel Koneksi Database Google Apps Script (Muncul otomatis saat dibuka dari GitHub Pages) -->
+    <section id="koneksiGithubBox" class="hidden bg-slate-800 text-white rounded-2xl shadow-md border border-slate-700 p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <span>🔗</span> Koneksi Database Google Apps Script
           </h2>
-          <button type="button" onclick="muatDaftarSheet()" title="Muat ulang daftar sheet"
-            class="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium flex items-center gap-1">
-            🔄 Refresh
+          <p class="text-[11px] text-slate-300 mt-0.5">Tempel URL Web App deployment dari Google Apps Script agar GitHub terhubung ke Spreadsheet.</p>
+        </div>
+        <span id="statusKoneksiBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 w-fit">
+          Belum Terhubung
+        </span>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input type="url" id="gasWebAppUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+          class="flex-1 rounded-xl border border-slate-600 bg-slate-900/80 px-3.5 py-2 text-xs text-white focus:ring-2 focus:ring-teal-500 outline-none">
+        <button type="button" onclick="simpanUrlGas()"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white transition shrink-0">
+          Hubungkan
+        </button>
+      </div>
+    </section>
+
+    <!-- Formulir Laporan Checklist -->
+    <form id="checklistForm" class="space-y-5">
+
+      <!-- Kartu 1: Pengaturan Sheet, Tanggal, Shift & Jam Sibuk -->
+      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+          <h2 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center text-xs font-extrabold">1</span>
+            Pengaturan Sheet & Jadwal Dinas
+          </h2>
+          <button type="button" onclick="muatDaftarSheet()" title="Refresh daftar sheet"
+            class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">
+            🔄 Refresh Sheet
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-7">
-            <label for="pilihSheet" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Target Sheet Aktif
-            </label>
+        <!-- Target Sheet + Tombol Tambah & Rename -->
+        <div>
+          <label for="pilihSheet" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Target Sheet Spreadsheet
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
             <select id="pilihSheet"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
-              <option value="AUTO">Otomatis (Sesuai Tanggal Dinas)</option>
+              class="flex-1 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+              <option value="AUTO">Otomatis sesuai tanggal</option>
             </select>
-          </div>
-
-          <div class="sm:col-span-5 flex gap-2">
-            <button type="button" onclick="bukaModalSheet('tambah')"
-              class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all flex items-center justify-center gap-1.5">
-              <span>➕</span> Tambah Sheet
-            </button>
-            <button type="button" onclick="bukaModalSheet('rename')"
-              class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all flex items-center justify-center gap-1.5">
-              <span>✏️</span> Rename
-            </button>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="bukaModalTambahSheet()"
+                class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition flex items-center gap-1">
+                <span>➕</span> Tambah Sheet
+              </button>
+              <button type="button" onclick="bukaModalRenameSheet()"
+                class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
+                <span>✏️</span> Rename
+              </button>
+            </div>
           </div>
         </div>
-      </section>
 
-      <!-- Kartu 1: Informasi Dinas, Shift, & Pilihan Jam Sibuk -->
-      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-3 mb-4 flex items-center gap-2">
-          <span class="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center text-xs font-extrabold">1</span>
-          Informasi Jadwal & Jam Sibuk
-        </h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <!-- Tanggal Dinas & Shift -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="tanggal" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Tanggal Dinas
             </label>
             <input type="date" id="tanggal" required
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
           </div>
 
           <div>
             <label for="shiftDinas" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Shift Dinas
             </label>
-            <select id="shiftDinas" onchange="ubahShiftDinas()"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
+            <select id="shiftDinas" onchange="renderOpsiJamSibuk(true)"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
               <option value="PAGI">Dinas Pagi / Siang</option>
               <option value="MALAM">Dinas Malam (21:00 WIB)</option>
             </select>
           </div>
         </div>
 
-        <!-- Checkbox Multi-Jam Sibuk -->
-        <div>
+        <!-- Pilihan Multi-Jam Sibuk -->
+        <div class="pt-1">
           <div class="flex items-center justify-between mb-2">
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Pilih Jam Sibuk (Bisa Ceklis Beberapa)
+              Jam Sibuk (Dapat Pilih Lebih Dari Satu)
             </label>
             <button type="button" onclick="pilihSemuaJam()" class="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium">
               Pilih Semua / Reset
@@ -257,7 +355,7 @@
           <label for="inputNamaSheet" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
             Nama Sheet
           </label>
-          <input type="text" id="inputNamaSheet" placeholder="Contoh: Dinas PS, 13 September 2026"
+          <input type="text" id="inputNamaSheet" placeholder="Contoh: 13 September 2026"
             class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
         </div>
 
@@ -267,7 +365,7 @@
           </label>
           <select id="selectShiftModal"
             class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-            <option value="PAGI">Dinas Pagi / Siang (Sesuai Jadwal Area)</option>
+            <option value="PAGI">Dinas Pagi / Siang (Atau Jam Tercentang)</option>
             <option value="MALAM">Dinas Malam (21:00 WIB)</option>
           </select>
         </div>
@@ -331,14 +429,15 @@
     }
 
     // Helper komunikasi lintas platform (Native Apps Script Iframe ATAU Fetch GitHub Pages)
-    async function panggilBackendAPI(method, action, bodyPayload = {}) {
+    async function panggilBackendAPI(method, action, bodyPayload = {}, queryParams = "") {
       const gasUrl = getGasUrl();
       if (!gasUrl) {
         throw new Error("URL Web App Apps Script belum diisi pada kotak koneksi di bagian atas.");
       }
 
       if (method === "GET") {
-        const res = await fetch(`${gasUrl}?action=${encodeURIComponent(action)}`, {
+        const extraQuery = queryParams ? `&${queryParams}` : "";
+        const res = await fetch(`${gasUrl}?action=${encodeURIComponent(action)}${extraQuery}`, {
           method: "GET",
           redirect: "follow"
         });
@@ -358,21 +457,13 @@
       }
     }
 
-    // Daftar pilihan jam sibuk lengkap
-    const DAFTAR_JAM_SIBUK = [
-      "09:00 WIB",
-      "13:00 WIB",
-      "14:00 WIB",
-      "17:00 WIB",
-      "21:00 WIB",
-      "02:00 WIB"
-    ];
-
-    // Daftar fasilitas terpisah per Area
-    const FASILITAS_PER_AREA = {
+    // =========================================================================
+    // MASTER DATA FASILITAS & JADWAL PER AREA
+    // =========================================================================
+    const DATA_FASILITAS = {
       "Check In": {
         no: 1,
-        jamDefault: ["09:00 WIB", "14:00 WIB"],
+        jamPagiDefault: ["09:00 WIB", "14:00 WIB"],
         keteranganDefault: "Semua fasilitas di area tersedia dalam keadaan normal",
         items: [
           { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIS01", defaultStatus: "✓" },
@@ -387,7 +478,7 @@
       },
       "Boarding Lounge": {
         no: 2,
-        jamDefault: ["09:00 WIB", "14:00 WIB"],
+        jamPagiDefault: ["09:00 WIB", "14:00 WIB"],
         keteranganDefault: "Semua fasilitas di area tersedia dalam keadaan normal",
         items: [
           { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIM01", defaultStatus: "✓" },
@@ -412,7 +503,7 @@
       },
       "Arrival": {
         no: 3,
-        jamDefault: ["09:00 WIB", "13:00 WIB"],
+        jamPagiDefault: ["09:00 WIB", "13:00 WIB"],
         keteranganDefault: "Semua fasilitas di area tersedia",
         items: [
           { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG01", defaultStatus: "✓" },
@@ -439,7 +530,7 @@
       },
       "AIRSIDE": {
         no: 4,
-        jamDefault: ["17:00 WIB"],
+        jamPagiDefault: ["17:00 WIB"],
         keteranganDefault: "Semua fasilitas di area tersedia dalam keadaan normal",
         items: [
           { nama: "Make up / Break down", defaultStatus: "✓" },
@@ -462,325 +553,128 @@
       }
     };
 
+    const DAFTAR_JAM_OPSI = [
+      "09:00 WIB",
+      "13:00 WIB",
+      "14:00 WIB",
+      "17:00 WIB",
+      "21:00 WIB",
+      "02:00 WIB"
+    ];
+
     let areaAktif = "Check In";
-    let modeModalSheet = "tambah";
-    let stateFasilitas = [];
+    let modeModalSheet = "TAMBAH";
+    let cacheDataSidebar = [];
+    const stateInput = {};
 
-    // Inisialisasi halaman saat dimuat
-    document.addEventListener("DOMContentLoaded", () => {
-      const today = new Date().toISOString().split("T")[0];
-      document.getElementById("tanggal").value = today;
-
-      const isNativeGAS = typeof google !== "undefined" && google.script && google.script.run;
-      if (!isNativeGAS) {
-        document.getElementById("githubApiCard").classList.remove("hidden");
-        perbaruiBadgeKoneksi();
-      }
-
-      pilihTabArea("Check In");
-      muatDaftarSheet();
-    });
-
-    // Render checkbox jam sibuk
-    function renderJamSibuk(jamTerpilihList = []) {
-      const container = document.getElementById("jamSibukContainer");
-      container.innerHTML = "";
-
-      DAFTAR_JAM_SIBUK.forEach((jam) => {
-        const isChecked = jamTerpilihList.includes(jam);
-        const label = document.createElement("label");
-        label.className = `flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all text-xs font-semibold ${
-          isChecked
-            ? "bg-teal-50 dark:bg-teal-900/40 border-teal-500 text-teal-800 dark:text-teal-200"
-            : "bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300"
-        }`;
-
-        label.innerHTML = `
-          <input type="checkbox" name="jamSibuk" value="${jam}" ${isChecked ? "checked" : ""}
-            onchange="perbaruiStyleJamCheckbox()"
-            class="w-4 h-4 accent-teal-600 rounded">
-          <span>${jam}</span>
-        `;
-        container.appendChild(label);
-      });
-    }
-
-    function perbaruiStyleJamCheckbox() {
-      const checkboxes = document.querySelectorAll('input[name="jamSibuk"]');
-      checkboxes.forEach((cb) => {
-        const lbl = cb.closest("label");
-        if (cb.checked) {
-          lbl.className = "flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all text-xs font-semibold bg-teal-50 dark:bg-teal-900/40 border-teal-500 text-teal-800 dark:text-teal-200";
-        } else {
-          lbl.className = "flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all text-xs font-semibold bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300";
-        }
-      });
-    }
-
-    function getDaftarJamTerpilih() {
-      return Array.from(document.querySelectorAll('input[name="jamSibuk"]:checked')).map((el) => el.value);
-    }
-
-    function pilihSemuaJam() {
-      const terpilih = getDaftarJamTerpilih();
-      if (terpilih.length === DAFTAR_JAM_SIBUK.length) {
-        ubahShiftDinas();
-      } else {
-        renderJamSibuk([...DAFTAR_JAM_SIBUK]);
-      }
-    }
-
-    function ubahShiftDinas() {
-      const shift = document.getElementById("shiftDinas").value;
-      if (shift === "MALAM") {
-        renderJamSibuk(["21:00 WIB"]);
-      } else {
-        const config = FASILITAS_PER_AREA[areaAktif];
-        renderJamSibuk(config ? config.jamDefault : ["09:00 WIB"]);
-      }
-    }
-
-    // Pilih Tab Area
-    function pilihTabArea(namaArea) {
-      areaAktif = namaArea;
-      const config = FASILITAS_PER_AREA[namaArea];
-
-      document.querySelectorAll(".tab-area-btn").forEach((btn) => {
-        if (btn.dataset.area === namaArea) {
-          btn.className = "tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center bg-teal-600 text-white border-teal-600 shadow-sm";
-        } else {
-          btn.className = "tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center bg-slate-50 dark:bg-slate-700/50 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-slate-100";
-        }
-      });
-
-      document.getElementById("badgeNoArea").textContent = `Area #${config.no}`;
-      document.getElementById("judulAreaAktif").textContent = namaArea;
-      document.getElementById("keterangan").value = config.keteranganDefault;
-
-      const opsiAirsideBox = document.getElementById("opsiAirsideBox");
-      if (namaArea === "AIRSIDE") {
-        opsiAirsideBox.classList.remove("hidden");
-      } else {
-        opsiAirsideBox.classList.add("hidden");
-      }
-
-      ubahShiftDinas();
-
-      stateFasilitas = config.items.map((item) => ({
+    // Inisialisasi state per area
+    Object.keys(DATA_FASILITAS).forEach((area) => {
+      stateInput[area] = DATA_FASILITAS[area].items.map((item) => ({
         fasilitas: item.nama,
         status: item.defaultStatus,
         evidenceBase64: "",
         catatan: ""
       }));
+    });
 
-      renderFasilitas();
-    }
+    // =========================================================================
+    // INISIALISASI HALAMAN SAAT DIMUAT
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      const tanggalInput = document.getElementById("tanggal");
+      tanggalInput.value = `${yyyy}-${mm}-${dd}`;
 
-    // Render daftar fasilitas beserta form upload evidence
-    function renderFasilitas() {
-      const container = document.getElementById("fasilitasList");
-      container.innerHTML = "";
+      tanggalInput.addEventListener("change", perbaruiLabelAutoSheet);
+      perbaruiLabelAutoSheet();
 
-      stateFasilitas.forEach((item, idx) => {
-        const isClose = item.status === "CLOSE";
-        const card = document.createElement("div");
-        card.className = `p-4 rounded-xl border transition-all ${
-          isClose
-            ? "bg-red-50/90 dark:bg-red-950/40 border-red-300 dark:border-red-800"
-            : "bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600"
-        }`;
-
-        const namaTampil = item.fasilitas.replace(/\n/g, " ");
-
-        card.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start gap-2.5">
-              <span class="text-xs font-bold px-2 py-0.5 rounded-md ${
-                isClose
-                  ? "bg-red-600 text-white"
-                  : "bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200"
-              }">${idx + 1}</span>
-              <div>
-                <h3 class="text-sm font-bold ${isClose ? "text-red-700 dark:text-red-300" : "text-slate-800 dark:text-white"}">
-                  ${namaTampil}
-                </h3>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="ubahStatusFasilitas(${idx}, '✓')"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
-                  item.status === "✓"
-                    ? "bg-emerald-600 text-white border-emerald-600"
-                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
-                }">✓ Normal</button>
-
-              <button type="button" onclick="ubahStatusFasilitas(${idx}, 'X')"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
-                  item.status === "X"
-                    ? "bg-amber-500 text-white border-amber-500"
-                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
-                }">X Kendala</button>
-
-              <button type="button" onclick="ubahStatusFasilitas(${idx}, 'CLOSE')"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
-                  item.status === "CLOSE"
-                    ? "bg-red-600 text-white border-red-600"
-                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
-                }">CLOSE</button>
-            </div>
-          </div>
-
-          <div class="mt-3 pt-3 border-t ${isClose ? "border-red-200 dark:border-red-900/50" : "border-slate-200/70 dark:border-slate-600/50"} grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                Foto Evidence ${isClose ? "(Tidak wajib saat CLOSE)" : ""}
-              </label>
-              <div class="flex items-center gap-2">
-                <input type="file" accept="image/*" capture="environment"
-                  onchange="prosesUploadFoto(event, ${idx})"
-                  ${isClose ? "disabled" : ""}
-                  class="block w-full text-xs text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 disabled:opacity-40">
-                ${item.evidenceBase64 ? `
-                  <div class="relative shrink-0">
-                    <img src="${item.evidenceBase64}" alt="Preview" class="w-10 h-10 object-cover rounded-lg border border-slate-300">
-                    <button type="button" onclick="hapusFoto(${idx})" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center">✕</button>
-                  </div>
-                ` : ""}
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                Catatan Temuan (Opsional)
-              </label>
-              <input type="text" value="${item.catatan || ""}"
-                oninput="stateFasilitas[${idx}].catatan = this.value"
-                placeholder="Contoh: Handsoap error 1 unit (wanita)"
-                class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-500">
-            </div>
-          </div>
-        `;
-
-        container.appendChild(card);
-      });
-    }
-
-    function ubahStatusFasilitas(idx, statusBaru) {
-      stateFasilitas[idx].status = statusBaru;
-      if (statusBaru === "CLOSE") {
-        stateFasilitas[idx].evidenceBase64 = "";
+      // Cek apakah dijalankan di luar iframe Google Apps Script (misal GitHub Pages)
+      if (typeof google === "undefined" || !google.script || !google.script.run) {
+        document.getElementById("koneksiGithubBox").classList.remove("hidden");
+        perbaruiBadgeKoneksi();
       }
-      renderFasilitas();
+
+      muatDaftarSheet();
+      pilihTabArea("Check In");
+    });
+
+    function perbaruiLabelAutoSheet() {
+      const tglVal = document.getElementById("tanggal").value;
+      const autoOpt = document.querySelector('#pilihSheet option[value="AUTO"]');
+      if (autoOpt) {
+        autoOpt.textContent = `Otomatis (${formatTanggalIndo(tglVal)})`;
+      }
     }
 
-    function centangSemua() {
-      stateFasilitas.forEach((item) => {
-        item.status = "✓";
-      });
-      renderFasilitas();
-    }
+    // =========================================================================
+    // MANAJEMEN SHEET (MUAT, TAMBAH, RENAME)
+    // =========================================================================
+    function muatDaftarSheet(sheetToSelect = null) {
+      const select = document.getElementById("pilihSheet");
+      const tglVal = document.getElementById("tanggal").value;
+      const labelAuto = `Otomatis (${formatTanggalIndo(tglVal)})`;
 
-    function hapusFoto(idx) {
-      stateFasilitas[idx].evidenceBase64 = "";
-      renderFasilitas();
-    }
+      const renderOpsi = (listSheets) => {
+        const prevVal = sheetToSelect || select.value;
+        select.innerHTML = `<option value="AUTO">${labelAuto}</option>`;
 
-    // Kompresi otomatis foto agar ringan saat disimpan ke sel Google Sheets
-    function prosesUploadFoto(event, idx) {
-      const file = event.target.files[0];
-      if (!file) return;
+        if (Array.isArray(listSheets)) {
+          listSheets.forEach((nama) => {
+            const opt = document.createElement("option");
+            opt.value = nama;
+            opt.textContent = nama;
+            select.appendChild(opt);
+          });
+        }
 
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 420;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-
-          stateFasilitas[idx].evidenceBase64 = canvas.toDataURL("image/jpeg", 0.72);
-          renderFasilitas();
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // Memuat daftar sheet dari Google Spreadsheet
-    function muatDaftarSheet(selectedSheetName = null) {
-      const selectEl = document.getElementById("pilihSheet");
-      const perbaruiDropdown = (sheetNames) => {
-        const currentVal = selectedSheetName || selectEl.value;
-        selectEl.innerHTML = `<option value="AUTO">Otomatis (Sesuai Tanggal Dinas)</option>`;
-        sheetNames.forEach((name) => {
-          const opt = document.createElement("option");
-          opt.value = name;
-          opt.textContent = name;
-          selectEl.appendChild(opt);
-        });
-        if (currentVal && (currentVal === "AUTO" || sheetNames.includes(currentVal))) {
-          selectEl.value = currentVal;
+        if (prevVal && select.querySelector(`option[value="${prevVal}"]`)) {
+          select.value = prevVal;
         }
       };
 
       if (typeof google !== "undefined" && google.script && google.script.run) {
         google.script.run
-          .withSuccessHandler(perbaruiDropdown)
-          .withFailureHandler((err) => console.error("Gagal memuat daftar sheet:", err))
+          .withSuccessHandler(renderOpsi)
+          .withFailureHandler((err) => {
+            console.error("Gagal memuat sheet:", err);
+          })
           .getDaftarSheet();
       } else if (getGasUrl()) {
         panggilBackendAPI("GET", "getSheets")
-          .then((res) => perbaruiDropdown(res.data || []))
-          .catch((err) => console.error("Gagal membaca sheet dari GAS API:", err));
-      } else if (selectEl.options.length <= 1) {
-        const dummyOpt = document.createElement("option");
-        dummyOpt.value = "Dinas PS, 12 September 2026";
-        dummyOpt.textContent = "Dinas PS, 12 September 2026";
-        selectEl.appendChild(dummyOpt);
+          .then((res) => renderOpsi(res.data))
+          .catch((err) => console.error("Gagal memuat sheet via API:", err));
+      } else {
+        renderOpsi([]);
       }
     }
 
-    // Modal Tambah / Rename Sheet
-    function bukaModalSheet(mode) {
-      modeModalSheet = mode;
-      const modal = document.getElementById("modalSheet");
-      const title = document.getElementById("modalSheetTitle");
-      const infoLamaBox = document.getElementById("infoSheetLamaBox");
-      const opsiShiftBox = document.getElementById("opsiShiftModalBox");
-      const inputNama = document.getElementById("inputNamaSheet");
+    function bukaModalTambahSheet() {
+      modeModalSheet = "TAMBAH";
+      const tglVal = document.getElementById("tanggal").value;
+      document.getElementById("modalSheetTitle").textContent = "Tambah Sheet Baru";
+      document.getElementById("infoSheetLamaBox").classList.add("hidden");
+      document.getElementById("opsiShiftModalBox").classList.remove("hidden");
+      document.getElementById("selectShiftModal").value = document.getElementById("shiftDinas").value;
+      document.getElementById("inputNamaSheet").value = `${formatTanggalIndo(tglVal)}`;
+      document.getElementById("modalSheet").classList.remove("hidden");
+    }
 
-      if (mode === "tambah") {
-        title.textContent = "Tambah Sheet Baru";
-        infoLamaBox.classList.add("hidden");
-        opsiShiftBox.classList.remove("hidden");
-        const tglVal = document.getElementById("tanggal").value;
-        inputNama.value = tglVal ? `Dinas PS, ${formatTanggalIndo(tglVal)}` : "";
-      } else {
-        const sheetTerpilih = document.getElementById("pilihSheet").value;
-        if (!sheetTerpilih || sheetTerpilih === "AUTO") {
-          tampilkanPesan("error", "Pilih Sheet Dahulu", "Pilih nama sheet yang ingin diubah namanya pada dropdown Target Sheet Aktif.");
-          return;
-        }
-        title.textContent = "Ubah Nama (Rename) Sheet";
-        infoLamaBox.classList.remove("hidden");
-        opsiShiftBox.classList.add("hidden");
-        document.getElementById("labelSheetLama").textContent = sheetTerpilih;
-        inputNama.value = sheetTerpilih;
+    function bukaModalRenameSheet() {
+      const select = document.getElementById("pilihSheet");
+      if (select.value === "AUTO") {
+        tampilkanPesan("error", "Pilih Sheet Terlebih Dahulu", "Pilih nama sheet yang sudah ada pada dropdown sebelum menekan tombol Rename.");
+        return;
       }
-
-      modal.classList.remove("hidden");
+      modeModalSheet = "RENAME";
+      document.getElementById("modalSheetTitle").textContent = "Ubah Nama Sheet (Rename)";
+      document.getElementById("infoSheetLamaBox").classList.remove("hidden");
+      document.getElementById("opsiShiftModalBox").classList.add("hidden");
+      document.getElementById("labelSheetLama").textContent = select.value;
+      document.getElementById("inputNamaSheet").value = select.value;
+      document.getElementById("modalSheet").classList.remove("hidden");
     }
 
     function tutupModalSheet() {
@@ -794,180 +688,434 @@
         return;
       }
 
-      const namaLama = document.getElementById("pilihSheet").value;
-      const shiftModal = document.getElementById("selectShiftModal").value;
-
       tutupModalSheet();
-      tampilkanLoading(modeModalSheet === "tambah" ? "Membuat sheet baru..." : "Mengubah nama sheet...");
 
-      if (typeof google !== "undefined" && google.script && google.script.run) {
-        const handlerSukses = (res) => {
+      if (modeModalSheet === "TAMBAH") {
+        const shiftModal = document.getElementById("selectShiftModal").value;
+        const customJamList = getJamSibukTerpilih();
+        tampilkanLoading(`Membuat sheet baru "${namaBaru}"...`);
+
+        const onSukses = (res) => {
           sembunyikanLoading();
-          tampilkanPesan("success", "Berhasil!", res.message);
-          muatDaftarSheet(res.sheetName);
-        };
-        const handlerGagal = (err) => {
-          sembunyikanLoading();
-          tampilkanPesan("error", "Gagal Memproses Sheet", err.message);
+          tampilkanPesan("success", "Sheet Berhasil Dibuat", res.message || `Sheet "${namaBaru}" siap digunakan.`);
+          muatDaftarSheet(res.sheetName || namaBaru);
         };
 
-        if (modeModalSheet === "tambah") {
+        const onGagal = (err) => {
+          sembunyikanLoading();
+          tampilkanPesan("error", "Gagal Membuat Sheet", err.message);
+        };
+
+        if (typeof google !== "undefined" && google.script && google.script.run) {
           google.script.run
-            .withSuccessHandler(handlerSukses)
-            .withFailureHandler(handlerGagal)
-            .tambahSheetBaru(namaBaru, shiftModal);
+            .withSuccessHandler(onSukses)
+            .withFailureHandler(onGagal)
+            .tambahSheetBaru(namaBaru, shiftModal, customJamList);
         } else {
-          google.script.run
-            .withSuccessHandler(handlerSukses)
-            .withFailureHandler(handlerGagal)
-            .renameSheet(namaLama, namaBaru);
-        }
-      } else if (getGasUrl()) {
-        const actionName = modeModalSheet === "tambah" ? "tambahSheet" : "renameSheet";
-        const bodyData = modeModalSheet === "tambah"
-          ? { namaSheetBaru: namaBaru, shiftDinas: shiftModal }
-          : { namaLama: namaLama, namaBaru: namaBaru };
-
-        panggilBackendAPI("POST", actionName, bodyData)
-          .then((res) => {
-            sembunyikanLoading();
-            tampilkanPesan("success", "Berhasil!", res.message);
-            muatDaftarSheet(res.data.sheetName);
+          panggilBackendAPI("POST", "tambahSheet", {
+            namaSheetBaru: namaBaru,
+            shiftDinas: shiftModal,
+            customJamList: customJamList
           })
-          .catch((err) => {
-            sembunyikanLoading();
-            tampilkanPesan("error", "Gagal Memproses Sheet", err.message);
-          });
+            .then((res) => onSukses(res.data || res))
+            .catch(onGagal);
+        }
       } else {
-        setTimeout(() => {
+        const namaLama = document.getElementById("pilihSheet").value;
+        tampilkanLoading(`Mengubah nama sheet "${namaLama}" menjadi "${namaBaru}"...`);
+
+        const onSukses = (res) => {
           sembunyikanLoading();
-          tampilkanPesan("info", "Mode Pratinjau", "Hubungkan URL Web App Apps Script terlebih dahulu untuk menjalankan manajemen sheet secara langsung.");
-        }, 400);
+          tampilkanPesan("success", "Nama Sheet Diperbarui", res.message || `Sheet diubah menjadi "${namaBaru}".`);
+          muatDaftarSheet(res.sheetName || namaBaru);
+        };
+
+        const onGagal = (err) => {
+          sembunyikanLoading();
+          tampilkanPesan("error", "Gagal Rename Sheet", err.message);
+        };
+
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(onSukses)
+            .withFailureHandler(onGagal)
+            .renameSheet(namaLama, namaBaru);
+        } else {
+          panggilBackendAPI("POST", "renameSheet", {
+            namaLama: namaLama,
+            namaBaru: namaBaru
+          })
+            .then((res) => onSukses(res.data || res))
+            .catch(onGagal);
+        }
       }
     }
 
-    // Buat sheet spreadsheet baru berdasarkan jam sibuk yang dicentang pada form
+    // =========================================================================
+    // PENGATURAN MULTI-JAM SIBUK
+    // =========================================================================
+    function renderOpsiJamSibuk(resetToDefault = false) {
+      const container = document.getElementById("jamSibukContainer");
+      const shift = document.getElementById("shiftDinas").value;
+      const sebelumnya = resetToDefault ? [] : getJamSibukTerpilih();
+
+      let defaultChecked = [];
+      if (resetToDefault || sebelumnya.length === 0) {
+        if (shift === "MALAM") {
+          defaultChecked = ["21:00 WIB"];
+        } else {
+          defaultChecked = DATA_FASILITAS[areaAktif].jamPagiDefault || ["09:00 WIB"];
+        }
+      } else {
+        defaultChecked = sebelumnya;
+      }
+
+      container.innerHTML = "";
+      DAFTAR_JAM_OPSI.forEach((jam) => {
+        const isChecked = defaultChecked.includes(jam);
+        const label = document.createElement("label");
+        label.className = `flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs font-semibold transition-all ${
+          isChecked
+            ? "bg-teal-50 dark:bg-teal-900/40 border-teal-500 text-teal-800 dark:text-teal-200"
+            : "bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300"
+        }`;
+
+        label.innerHTML = `
+          <input type="checkbox" name="jamSibukOption" value="${jam}" ${isChecked ? "checked" : ""}
+            class="w-4 h-4 accent-teal-600 rounded">
+          <span>🕒 ${jam}</span>
+        `;
+
+        const cb = label.querySelector("input");
+        cb.addEventListener("change", () => {
+          if (cb.checked) {
+            label.className = "flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs font-semibold transition-all bg-teal-50 dark:bg-teal-900/40 border-teal-500 text-teal-800 dark:text-teal-200";
+          } else {
+            label.className = "flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs font-semibold transition-all bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300";
+          }
+        });
+
+        container.appendChild(label);
+      });
+    }
+
+    function pilihSemuaJam() {
+      const checkboxes = document.querySelectorAll('input[name="jamSibukOption"]');
+      const semuaTercentang = Array.from(checkboxes).every((cb) => cb.checked);
+      checkboxes.forEach((cb) => {
+        cb.checked = !semuaTercentang;
+        cb.dispatchEvent(new Event("change"));
+      });
+    }
+
+    function getJamSibukTerpilih() {
+      return Array.from(document.querySelectorAll('input[name="jamSibukOption"]:checked')).map((cb) => cb.value);
+    }
+
     function buatSpreadsheetDariJamTerpilih() {
-      const daftarJamTerpilih = getDaftarJamTerpilih();
-      if (daftarJamTerpilih.length === 0) {
-        tampilkanPesan("error", "Jam Sibuk Belum Dipilih", "Centang minimal satu jam sibuk terlebih dahulu.");
+      const jamList = getJamSibukTerpilih();
+      if (jamList.length === 0) {
+        tampilkanPesan("error", "Pilih Jam Sibuk", "Centang minimal satu jam sibuk terlebih dahulu sebelum membuat spreadsheet.");
         return;
       }
 
+      const selectSheet = document.getElementById("pilihSheet");
       const tglVal = document.getElementById("tanggal").value;
-      const targetSheet = document.getElementById("pilihSheet").value;
-      const shiftDinas = document.getElementById("shiftDinas").value;
-      const namaSheetBaru = (targetSheet && targetSheet !== "AUTO")
-        ? targetSheet
-        : `Dinas PS, ${formatTanggalIndo(tglVal)}`;
+      const shiftVal = document.getElementById("shiftDinas").value;
+      const namaSheetTarget = selectSheet.value === "AUTO"
+        ? `${formatTanggalIndo(tglVal)}`
+        : `${selectSheet.value} (${jamList.join(", ")})`;
 
-      tampilkanLoading(`Membuat sheet "${namaSheetBaru}" sesuai jam terpilih...`);
+      tampilkanLoading(`Membuat spreadsheet "${namaSheetTarget}" dengan jam ${jamList.join(", ")}...`);
+
+      const onSukses = (res) => {
+        sembunyikanLoading();
+        tampilkanPesan("success", "Spreadsheet Berhasil Dibuat", res.message || `Template "${namaSheetTarget}" siap digunakan.`);
+        muatDaftarSheet(res.sheetName || namaSheetTarget);
+      };
+
+      const onGagal = (err) => {
+        sembunyikanLoading();
+        tampilkanPesan("error", "Gagal Membuat Spreadsheet", err.message);
+      };
 
       if (typeof google !== "undefined" && google.script && google.script.run) {
         google.script.run
-          .withSuccessHandler((res) => {
-            sembunyikanLoading();
-            tampilkanPesan("success", "Spreadsheet Berhasil Dibuat!", res.message);
-            muatDaftarSheet(res.sheetName);
-          })
-          .withFailureHandler((err) => {
-            sembunyikanLoading();
-            tampilkanPesan("error", "Gagal Membuat Spreadsheet", err.message);
-          })
-          .tambahSheetBaru(namaSheetBaru, shiftDinas, daftarJamTerpilih);
-      } else if (getGasUrl()) {
-        panggilBackendAPI("POST", "tambahSheet", {
-          namaSheetBaru: namaSheetBaru,
-          shiftDinas: shiftDinas,
-          customJamList: daftarJamTerpilih
-        })
-          .then((res) => {
-            sembunyikanLoading();
-            tampilkanPesan("success", "Spreadsheet Berhasil Dibuat!", res.message);
-            muatDaftarSheet(res.data.sheetName);
-          })
-          .catch((err) => {
-            sembunyikanLoading();
-            tampilkanPesan("error", "Gagal Membuat Spreadsheet", err.message);
-          });
+          .withSuccessHandler(onSukses)
+          .withFailureHandler(onGagal)
+          .tambahSheetBaru(namaSheetTarget, shiftVal, jamList);
       } else {
-        setTimeout(() => {
-          sembunyikanLoading();
-          tampilkanPesan("info", "URL Apps Script Belum Diisi", "Tempelkan URL Web App Google Apps Script pada kotak koneksi di bagian atas halaman.");
-        }, 400);
+        panggilBackendAPI("POST", "tambahSheet", {
+          namaSheetBaru: namaSheetTarget,
+          shiftDinas: shiftVal,
+          customJamList: jamList
+        })
+          .then((res) => onSukses(res.data || res))
+          .catch(onGagal);
       }
     }
 
-    // Pengiriman form utama (Simpan Laporan & Foto Evidence)
+    // =========================================================================
+    // NAVIGASI TAB AREA & RENDER DAFTAR FASILITAS + UPLOAD EVIDENCE
+    // =========================================================================
+    function pilihTabArea(namaArea) {
+      areaAktif = namaArea;
+      const info = DATA_FASILITAS[namaArea];
+
+      // Update style tombol tab aktif
+      document.querySelectorAll(".tab-area-btn").forEach((btn) => {
+        if (btn.dataset.area === namaArea) {
+          btn.className = "tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border border-teal-600 bg-teal-600 text-white shadow-sm transition-all text-center";
+        } else {
+          btn.className = "tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/40 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all text-center";
+        }
+      });
+
+      document.getElementById("badgeNoArea").textContent = `Area #${info.no}`;
+      document.getElementById("judulAreaAktif").textContent = namaArea;
+      document.getElementById("keterangan").value = info.keteranganDefault;
+
+      const airsideBox = document.getElementById("opsiAirsideBox");
+      if (namaArea === "AIRSIDE") {
+        airsideBox.classList.remove("hidden");
+      } else {
+        airsideBox.classList.add("hidden");
+      }
+
+      renderOpsiJamSibuk(true);
+      renderFasilitas();
+    }
+
+    function renderFasilitas() {
+      const container = document.getElementById("fasilitasList");
+      const daftarItem = stateInput[areaAktif] || [];
+      container.innerHTML = "";
+
+      daftarItem.forEach((item, idx) => {
+        const isClose = item.status === "CLOSE";
+        const isKendala = item.status === "X";
+        const namaTampil = item.fasilitas.replace(/\n/g, " ");
+
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-xl border transition-all ${
+          isClose
+            ? "bg-red-50/90 dark:bg-red-950/30 border-red-300 dark:border-red-800"
+            : isKendala
+            ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800"
+            : "bg-slate-50/80 dark:bg-slate-700/30 border-slate-200 dark:border-slate-700"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${idx + 1}
+              </span>
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold ${isClose ? "text-red-700 dark:text-red-300" : "text-slate-800 dark:text-slate-100"}">
+                  ${namaTampil}
+                </h3>
+              </div>
+            </div>
+
+            <div class="shrink-0">
+              <select onchange="ubahStatusItem(${idx}, this.value)"
+                class="w-full sm:w-auto rounded-lg border px-3 py-1.5 text-xs font-bold outline-none transition ${
+                  isClose
+                    ? "bg-red-600 text-white border-red-700"
+                    : isKendala
+                    ? "bg-amber-500 text-white border-amber-600"
+                    : "bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border-slate-300 dark:border-slate-600"
+                }">
+                <option value="✓" ${item.status === "✓" ? "selected" : ""}>✓ Normal</option>
+                <option value="X" ${item.status === "X" ? "selected" : ""}>X Kendala</option>
+                <option value="CLOSE" ${item.status === "CLOSE" ? "selected" : ""}>CLOSE (Tutup)</option>
+              </select>
+            </div>
+          </div>
+
+          ${!isClose ? `
+            <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-600/50 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div>
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:border-teal-500 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+                  <span>📷</span>
+                  <span>${item.evidenceBase64 ? "Ganti Foto Evidence" : "Upload / Ambil Foto"}</span>
+                  <input type="file" accept="image/*" capture="environment" onchange="handleUploadFoto(event, ${idx})" class="hidden">
+                </label>
+
+                ${item.evidenceBase64 ? `
+                  <div class="mt-2 flex items-center gap-2.5">
+                    <img src="${item.evidenceBase64}" alt="Preview Evidence" class="w-14 h-14 object-cover rounded-lg border border-slate-300 dark:border-slate-600 shadow-xs">
+                    <button type="button" onclick="hapusFoto(${idx})" class="text-[11px] font-bold text-red-600 hover:underline">
+                      🗑️ Hapus Foto
+                    </button>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div>
+                <input type="text" value="${item.catatan || ""}" oninput="ubahCatatanItem(${idx}, this.value)"
+                  placeholder="Catatan temuan opsional (misal: Handsoap error 1 unit)"
+                  class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500">
+              </div>
+            </div>
+          ` : `
+            <p class="mt-2 text-[11px] font-semibold text-red-600 dark:text-red-400">
+              Fasilitas berstatus CLOSE akan otomatis diblok merah pada spreadsheet.
+            </p>
+          `}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function ubahStatusItem(index, statusBaru) {
+      stateInput[areaAktif][index].status = statusBaru;
+      if (statusBaru === "CLOSE") {
+        stateInput[areaAktif][index].evidenceBase64 = "";
+      }
+      renderFasilitas();
+    }
+
+    function ubahCatatanItem(index, val) {
+      stateInput[areaAktif][index].catatan = val;
+    }
+
+    function handleUploadFoto(event, index) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          // Kompresi ukuran foto agar cepat diunggah dan ringan di dalam sel Spreadsheet
+          const canvas = document.createElement("canvas");
+          const MAX_SIZE = 480;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > MAX_SIZE) {
+              height *= MAX_SIZE / width;
+              width = MAX_SIZE;
+            }
+          } else {
+            if (height > MAX_SIZE) {
+              width *= MAX_SIZE / height;
+              height = MAX_SIZE;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          stateInput[areaAktif][index].evidenceBase64 = compressedBase64;
+          renderFasilitas();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function hapusFoto(index) {
+      stateInput[areaAktif][index].evidenceBase64 = "";
+      renderFasilitas();
+    }
+
+    function centangSemua() {
+      stateInput[areaAktif].forEach((item) => {
+        item.status = "✓";
+      });
+      renderFasilitas();
+    }
+
+    // =========================================================================
+    // PENGIRIMAN FORM LAPORAN KE GOOGLE SHEETS
+    // =========================================================================
     document.getElementById("checklistForm").addEventListener("submit", function (e) {
       e.preventDefault();
 
-      const daftarJamTerpilih = getDaftarJamTerpilih();
-      if (daftarJamTerpilih.length === 0) {
-        tampilkanPesan("error", "Jam Sibuk Belum Dipilih", "Centang minimal satu jam sibuk sebelum menyimpan laporan.");
+      const jamSibukList = getJamSibukTerpilih();
+      if (jamSibukList.length === 0) {
+        tampilkanPesan("error", "Jam Sibuk Belum Dipilih", "Silakan centang minimal satu sesi jam sibuk sebelum menyimpan laporan.");
         return;
       }
 
+      const targetSheet = document.getElementById("pilihSheet").value;
       const tglVal = document.getElementById("tanggal").value;
+      const shiftDinas = document.getElementById("shiftDinas").value;
+      const keterangan = document.getElementById("keterangan").value.trim();
+      const mergeEvidencePairs = areaAktif === "AIRSIDE" && document.getElementById("mergeEvidencePairs").checked;
+
       const payload = {
-        targetSheet: document.getElementById("pilihSheet").value,
-        tanggal: tglVal,
+        targetSheet: targetSheet,
         tanggalFormatted: formatTanggalIndo(tglVal),
-        shiftDinas: document.getElementById("shiftDinas").value,
-        jamSibukList: daftarJamTerpilih,
-        jamSibuk: daftarJamTerpilih[0],
+        shiftDinas: shiftDinas,
+        jamSibukList: jamSibukList,
+        jamSibuk: jamSibukList[0],
         area: areaAktif,
-        mergeEvidencePairs: areaAktif === "AIRSIDE" && document.getElementById("mergeEvidencePairs").checked,
-        keterangan: document.getElementById("keterangan").value.trim(),
-        items: stateFasilitas
+        mergeEvidencePairs: mergeEvidencePairs,
+        keterangan: keterangan,
+        items: stateInput[areaAktif]
       };
 
-      const submitBtn = document.getElementById("submitBtn");
-      submitBtn.disabled = true;
-      tampilkanLoading(`Menyimpan data area ${areaAktif} ke Spreadsheet...`);
+      tampilkanLoading(`Menyimpan laporan ${areaAktif} (${jamSibukList.join(", ")})...`);
+
+      const onSukses = (pesan) => {
+        sembunyikanLoading();
+        tampilkanPesan("success", "Laporan Tersimpan", pesan);
+        if (targetSheet === "AUTO") {
+          muatDaftarSheet(`${formatTanggalIndo(tglVal)}`);
+        }
+      };
+
+      const onGagal = (err) => {
+        sembunyikanLoading();
+        tampilkanPesan("error", "Gagal Menyimpan Laporan", err.message);
+      };
 
       if (typeof google !== "undefined" && google.script && google.script.run) {
         google.script.run
-          .withSuccessHandler((pesan) => {
-            sembunyikanLoading();
-            submitBtn.disabled = false;
-            tampilkanPesan("success", "Laporan Tersimpan!", pesan);
-            muatDaftarSheet();
-          })
-          .withFailureHandler((err) => {
-            sembunyikanLoading();
-            submitBtn.disabled = false;
-            tampilkanPesan("error", "Gagal Menyimpan Laporan", err.message);
-          })
+          .withSuccessHandler(onSukses)
+          .withFailureHandler(onGagal)
           .simpanDataDariForm(payload);
-      } else if (getGasUrl()) {
-        panggilBackendAPI("POST", "simpanData", { payload })
-          .then((res) => {
-            sembunyikanLoading();
-            submitBtn.disabled = false;
-            tampilkanPesan("success", "Laporan Tersimpan!", res.message);
-            muatDaftarSheet();
-          })
-          .catch((err) => {
-            sembunyikanLoading();
-            submitBtn.disabled = false;
-            tampilkanPesan("error", "Gagal Menyimpan Laporan", err.message);
-          });
       } else {
-        setTimeout(() => {
-          sembunyikanLoading();
-          submitBtn.disabled = false;
-          console.log("Payload siap dikirim ke GAS:", payload);
-          tampilkanPesan(
-            "info",
-            "URL Apps Script Belum Diisi",
-            "Tempelkan URL Web App Google Apps Script pada kotak koneksi di bagian atas halaman agar GitHub Pages terhubung ke Spreadsheet."
-          );
-        }, 500);
+        panggilBackendAPI("POST", "simpanData", { payload: payload })
+          .then((res) => onSukses(res.message || "Data berhasil disimpan."))
+          .catch(onGagal);
       }
     });
 
-    // Helper UI (Loading, Alert, Format Tanggal)
+    // =========================================================================
+    // HELPER NOTIFIKASI & LOADING
+    // =========================================================================
+    function tampilkanPesan(tipe, judul, pesan) {
+      const box = document.getElementById("alertBox");
+      const titleEl = document.getElementById("alertTitle");
+      const msgEl = document.getElementById("alertMsg");
+
+      titleEl.textContent = judul;
+      msgEl.textContent = pesan;
+
+      if (tipe === "success") {
+        box.className = "rounded-2xl p-4 border shadow-sm flex items-start justify-between gap-3 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200";
+      } else {
+        box.className = "rounded-2xl p-4 border shadow-sm flex items-start justify-between gap-3 bg-red-50 dark:bg-red-950/50 border-red-300 dark:border-red-800 text-red-800 dark:text-red-200";
+      }
+
+      box.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function tutupAlert() {
+      document.getElementById("alertBox").classList.add("hidden");
+    }
+
     function tampilkanLoading(teks) {
       document.getElementById("loadingText").textContent = teks || "Memproses...";
       document.getElementById("loadingOverlay").classList.remove("hidden");
@@ -977,32 +1125,192 @@
       document.getElementById("loadingOverlay").classList.add("hidden");
     }
 
-    function tampilkanPesan(tipe, judul, pesan) {
-      const box = document.getElementById("alertBox");
-      const icon = document.getElementById("alertIcon");
-      const titleEl = document.getElementById("alertTitle");
-      const msgEl = document.getElementById("alertMessage");
+    // =========================================================================
+    // SIDEBAR KHUSUS TAMPILAN DATA TERISI
+    // =========================================================================
+    function bukaSidebarData() {
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const drawer = document.getElementById("sidebarDataDrawer");
+      const mainSelect = document.getElementById("pilihSheet");
+      const sideSelect = document.getElementById("sidebarSelectSheet");
 
-      box.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "text-emerald-900", "bg-red-50", "border-red-300", "text-red-900", "bg-sky-50", "border-sky-300", "text-sky-900");
+      // Sinkronkan opsi sheet ke dropdown sidebar
+      sideSelect.innerHTML = "";
+      Array.from(mainSelect.options).forEach((opt) => {
+        if (opt.value !== "AUTO") {
+          const newOpt = document.createElement("option");
+          newOpt.value = opt.value;
+          newOpt.textContent = opt.textContent;
+          sideSelect.appendChild(newOpt);
+        }
+      });
 
-      if (tipe === "success") {
-        box.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-900");
-        icon.textContent = "✅";
-      } else if (tipe === "error") {
-        box.classList.add("bg-red-50", "border-red-300", "text-red-900");
-        icon.textContent = "⚠️";
-      } else {
-        box.classList.add("bg-sky-50", "border-sky-300", "text-sky-900");
-        icon.textContent = "ℹ️";
+      if (mainSelect.value !== "AUTO" && sideSelect.querySelector(`option[value="${mainSelect.value}"]`)) {
+        sideSelect.value = mainSelect.value;
+      } else if (sideSelect.options.length === 0) {
+        const tglVal = document.getElementById("tanggal").value;
+        const namaAuto = `${formatTanggalIndo(tglVal)}`;
+        const optAuto = document.createElement("option");
+        optAuto.value = namaAuto;
+        optAuto.textContent = namaAuto;
+        sideSelect.appendChild(optAuto);
       }
 
-      titleEl.textContent = judul;
-      msgEl.textContent = pesan;
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      backdrop.classList.remove("hidden");
+      drawer.classList.remove("translate-x-full");
+      muatDataSidebar();
     }
 
-    function tutupAlert() {
-      document.getElementById("alertBox").classList.add("hidden");
+    function tutupSidebarData() {
+      document.getElementById("sidebarDataDrawer").classList.add("translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.add("hidden");
+    }
+
+    function muatDataSidebar() {
+      const targetSheet = document.getElementById("sidebarSelectSheet").value;
+      const listContainer = document.getElementById("sidebarDataList");
+      const subtitle = document.getElementById("sidebarSubtitleSheet");
+
+      subtitle.textContent = `Memuat "${targetSheet}"...`;
+      listContainer.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-12 text-slate-400">
+          <div class="loader mb-2" style="border-color: rgba(13,148,136,0.2); border-top-color: #0d9488;"></div>
+          <span class="text-xs">Mengambil data dari Spreadsheet...</span>
+        </div>
+      `;
+
+      const prosesHasil = (res) => {
+        const namaAktif = res.sheetName || targetSheet;
+        subtitle.textContent = `Sheet: ${namaAktif}`;
+        cacheDataSidebar = res.rows || [];
+
+        const jamSelect = document.getElementById("sidebarFilterJam");
+        const jamSebelumnya = jamSelect.value;
+        const unikJam = [...new Set(cacheDataSidebar.map((r) => r.jamSibuk).filter(Boolean))];
+        jamSelect.innerHTML = `<option value="ALL">Semua Jam</option>`;
+        unikJam.forEach((j) => {
+          const opt = document.createElement("option");
+          opt.value = j;
+          opt.textContent = j;
+          jamSelect.appendChild(opt);
+        });
+        if (unikJam.includes(jamSebelumnya)) {
+          jamSelect.value = jamSebelumnya;
+        }
+
+        renderKontenSidebar();
+      };
+
+      const prosesError = (err) => {
+        subtitle.textContent = "Gagal memuat data";
+        listContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
+            <strong>Gagal membaca data:</strong> ${err.message}
+          </div>
+        `;
+      };
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(prosesHasil)
+          .withFailureHandler(prosesError)
+          .getIsiDatabaseSheet(targetSheet);
+      } else if (getGasUrl()) {
+        panggilBackendAPI("GET", "getData", {}, `sheet=${encodeURIComponent(targetSheet)}`)
+          .then((res) => prosesHasil(res.data))
+          .catch(prosesError);
+      } else {
+        prosesError(new Error("URL Web App Apps Script belum terhubung."));
+      }
+    }
+
+    function renderKontenSidebar() {
+      const filterArea = document.getElementById("sidebarFilterArea").value;
+      const filterJam = document.getElementById("sidebarFilterJam").value;
+      const filterStatus = document.getElementById("sidebarFilterStatus").value;
+      const listContainer = document.getElementById("sidebarDataList");
+
+      const baseFiltered = cacheDataSidebar.filter((item) => {
+        const cocokArea = filterArea === "ALL" || item.area.toLowerCase() === filterArea.toLowerCase();
+        const cocokJam = filterJam === "ALL" || item.jamSibuk === filterJam;
+        return cocokArea && cocokJam;
+      });
+
+      document.getElementById("statNormal").textContent = baseFiltered.filter((r) => r.status === "✓").length;
+      document.getElementById("statKendala").textContent = baseFiltered.filter((r) => r.status === "X").length;
+      document.getElementById("statClose").textContent = baseFiltered.filter((r) => r.status === "CLOSE").length;
+      document.getElementById("statFoto").textContent = baseFiltered.filter((r) => r.hasEvidence).length;
+
+      const finalRows = baseFiltered.filter((item) => {
+        if (filterStatus === "ALL") return true;
+        if (filterStatus === "EVIDENCE_ONLY") return item.hasEvidence;
+        return item.status === filterStatus;
+      });
+
+      if (finalRows.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-10 text-xs text-slate-400">
+            Tidak ada data checklist yang sesuai dengan filter ini.
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = "";
+      finalRows.forEach((row) => {
+        const isClose = row.status === "CLOSE";
+        const isKendala = row.status === "X";
+        const namaFasilitas = (row.fasilitas || "").replace(/\n/g, " ");
+
+        let badgeStatus = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">✓ Normal</span>`;
+        if (isClose) {
+          badgeStatus = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-600 text-white">CLOSE</span>`;
+        } else if (isKendala) {
+          badgeStatus = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">X Kendala</span>`;
+        }
+
+        const badgeEvidence = row.hasEvidence
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800">📷 Ada Foto</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-700/60">Tanpa Foto</span>`;
+
+        const card = document.createElement("div");
+        card.className = `p-3 rounded-xl border text-xs transition-all ${
+          isClose
+            ? "bg-red-50/80 dark:bg-red-950/30 border-red-200 dark:border-red-900"
+            : "bg-white dark:bg-slate-800/90 border-slate-200 dark:border-slate-700"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-bold text-[10px] text-slate-600 dark:text-slate-300">
+                ${row.area}
+              </span>
+              <span class="px-2 py-0.5 rounded bg-cyan-50 dark:bg-cyan-900/40 font-semibold text-[10px] text-cyan-700 dark:text-cyan-300">
+                🕒 ${row.jamSibuk}
+              </span>
+            </div>
+            ${badgeStatus}
+          </div>
+
+          <div class="font-bold text-slate-800 dark:text-slate-100 text-xs mb-1.5">
+            ${namaFasilitas}
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-700/70">
+            ${badgeEvidence}
+            <span class="text-[10px] text-slate-400">Baris #${row.baris}</span>
+          </div>
+
+          ${row.catatan ? `
+            <div class="mt-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-300">
+              <strong>Catatan:</strong> ${row.catatan}
+            </div>
+          ` : ""}
+        `;
+
+        listContainer.appendChild(card);
+      });
     }
 
     function formatTanggalIndo(isoDateStr) {
