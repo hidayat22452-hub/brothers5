@@ -3,242 +3,282 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checklist Fasilitas Terminal 3</title>
-  <!-- Memuat Tailwind CSS untuk desain responsif & modern -->
+  <title>Checklist Pelaporan Fasilitas - Terminal 3</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Memuat Google Fonts: Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
-    /* Animasi loading spinner */
     .loader {
-      border-top-color: #4DB6AC;
-      animation: spinner 0.8s linear infinite;
-    }
-    @keyframes spinner {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 0.8s linear infinite;
     }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen pb-12 transition-colors duration-200">
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen font-sans antialiased pb-12">
 
-  <!-- Header Banner -->
-  <header class="bg-teal-600 dark:bg-teal-700 text-white shadow-md sticky top-0 z-30">
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
       <div>
-        <h1 class="text-lg sm:text-xl font-bold leading-tight">Checklist Fasilitas Terminal 3</h1>
-        <p class="text-xs sm:text-sm text-teal-100">Area Internasional • Bandara Soekarno-Hatta</p>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Checklist Fasilitas Terminal 3</h1>
+        <p class="text-xs text-teal-100 mt-0.5">Area Internasional • Pelaporan & Evidence</p>
       </div>
-      <span class="bg-teal-800/60 text-xs font-semibold px-3 py-1.5 rounded-full border border-teal-400/30">
+      <span class="bg-white/20 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30">
         Dinas PS
       </span>
     </div>
   </header>
 
-  <!-- Kontainer Utama Form -->
   <main class="max-w-3xl mx-auto px-4 mt-6">
-    
-    <!-- Kotak Pesan / Notifikasi Pengganti Alert -->
-    <div id="messageBox" class="hidden mb-6 p-4 rounded-xl border shadow-sm transition-all duration-300" role="alert">
-      <div class="flex items-start gap-3">
-        <div id="messageIcon" class="mt-0.5 text-lg"></div>
-        <div class="flex-1">
-          <h3 id="messageTitle" class="font-bold text-sm"></h3>
-          <p id="messageText" class="text-xs sm:text-sm mt-1 opacity-90"></p>
-        </div>
-        <button type="button" onclick="tutupPesan()" class="text-sm font-bold opacity-60 hover:opacity-100 px-2 py-1">✕</button>
+    <!-- Kotak Notifikasi / Alert -->
+    <div id="alertBox" class="hidden mb-5 p-4 rounded-xl border text-sm flex items-start gap-3 shadow-sm transition-all">
+      <span id="alertIcon" class="text-lg"></span>
+      <div class="flex-1">
+        <h3 id="alertTitle" class="font-bold"></h3>
+        <p id="alertMessage" class="mt-0.5 opacity-90"></p>
       </div>
+      <button type="button" onclick="tutupAlert()" class="text-xs font-bold opacity-70 hover:opacity-100">✕</button>
     </div>
 
     <form id="checklistForm" class="space-y-6">
-      
+
+      <!-- Kartu Konfigurasi URL API Apps Script (Khusus Akses dari GitHub Pages) -->
+      <section id="githubApiCard" class="hidden bg-slate-800 text-slate-100 rounded-2xl shadow-sm border border-slate-700 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🔗</span>
+            <h2 class="text-xs sm:text-sm font-bold text-teal-400">Koneksi Database Google Apps Script (GitHub Pages)</h2>
+          </div>
+          <span id="statusKoneksiBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 w-fit">
+            Belum Terhubung
+          </span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="gasWebAppUrlInput" placeholder="Tempel URL Web App Apps Script (https://script.google.com/macros/s/.../exec)"
+            class="flex-1 rounded-xl border border-slate-600 bg-slate-900/80 px-3.5 py-2 text-xs text-slate-100 focus:ring-2 focus:ring-teal-500 outline-none">
+          <button type="button" onclick="simpanUrlGas()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white transition-all">
+            Simpan & Hubungkan
+          </button>
+        </div>
+      </section>
+
       <!-- Kartu 0: Manajemen Sheet (Pilih, Tambah, & Rename Sheet) -->
       <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold text-teal-600 dark:text-teal-400 flex items-center gap-2">
-            <span>📑</span> Pengaturan Sheet Spreadsheet
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3 mb-4">
+          <h2 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex items-center justify-center text-xs font-extrabold">📄</span>
+            Pengaturan Sheet Spreadsheet
           </h2>
-          <button type="button" onclick="muatDaftarSheet()" title="Segarkan Daftar Sheet"
-            class="text-xs font-semibold text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700">
+          <button type="button" onclick="muatDaftarSheet()" title="Muat ulang daftar sheet"
+            class="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium flex items-center gap-1">
             🔄 Refresh
           </button>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-3">
-          <!-- Dropdown Pilih Sheet Aktif -->
-          <div class="flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-7">
             <label for="pilihSheet" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Target Sheet Tujuan
+              Target Sheet Aktif
             </label>
-            <select id="pilihSheet" name="pilihSheet"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+            <select id="pilihSheet"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
               <option value="AUTO">Otomatis (Sesuai Tanggal Dinas)</option>
             </select>
           </div>
 
-          <!-- Tombol Aksi Tambah & Rename Sheet -->
-          <div class="flex items-end gap-2">
+          <div class="sm:col-span-5 flex gap-2">
             <button type="button" onclick="bukaModalSheet('tambah')"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-700 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-all">
+              class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all flex items-center justify-center gap-1.5">
               <span>➕</span> Tambah Sheet
             </button>
             <button type="button" onclick="bukaModalSheet('rename')"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-all">
+              class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all flex items-center justify-center gap-1.5">
               <span>✏️</span> Rename
             </button>
           </div>
         </div>
       </section>
 
-      <!-- Kartu 1: Informasi Sesi & Dinas -->
+      <!-- Kartu 1: Informasi Dinas, Shift, & Pilihan Jam Sibuk -->
       <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
-        <h2 class="text-base font-bold text-teal-600 dark:text-teal-400 mb-4 flex items-center gap-2">
-          <span>📋</span> Informasi Jadwal & Area
+        <h2 class="text-base font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-3 mb-4 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center text-xs font-extrabold">1</span>
+          Informasi Jadwal & Jam Sibuk
         </h2>
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Tanggal Laporan -->
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div>
             <label for="tanggal" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Tanggal Dinas
             </label>
-            <input type="date" id="tanggal" name="tanggal" required
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+            <input type="date" id="tanggal" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
           </div>
 
-          <!-- Shift Dinas -->
           <div>
             <label for="shiftDinas" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Shift Dinas
             </label>
-            <select id="shiftDinas" name="shiftDinas" onchange="ubahShiftDinas()"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-              <option value="PAGI" selected>Dinas Pagi/Siang</option>
+            <select id="shiftDinas" onchange="ubahShiftDinas()"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
+              <option value="PAGI">Dinas Pagi / Siang</option>
               <option value="MALAM">Dinas Malam (21:00 WIB)</option>
             </select>
           </div>
+        </div>
 
-          <!-- Area -->
-          <div>
-            <label for="area" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Area Aktif
+        <!-- Checkbox Multi-Jam Sibuk -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Pilih Jam Sibuk (Bisa Ceklis Beberapa)
             </label>
-            <input type="text" id="area" name="area" value="Check In" readonly
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-700/80 px-3.5 py-2.5 text-sm font-bold text-teal-700 dark:text-teal-300 outline-none cursor-default">
+            <button type="button" onclick="pilihSemuaJam()" class="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium">
+              Pilih Semua / Reset
+            </button>
           </div>
 
-          <!-- Jam Sibuk -->
-          <div>
-            <label for="jamSibuk" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Jam Sibuk
-            </label>
-            <select id="jamSibuk" name="jamSibuk" required
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-              <option value="09:00 WIB" selected>09:00 WIB</option>
-              <option value="14:00 WIB">14:00 WIB</option>
-            </select>
+          <div id="jamSibukContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Centang jam sibuk yang diinginkan, lalu buat template spreadsheet atau langsung isi laporan di bawah.
+            </p>
+            <button type="button" onclick="buatSpreadsheetDariJamTerpilih()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all shrink-0 flex items-center justify-center gap-1.5">
+              <span>📊</span> Buat Spreadsheet dari Jam Terpilih
+            </button>
           </div>
         </div>
       </section>
 
-      <!-- Navigasi Tab Pemisah Antar Area -->
-      <nav aria-label="Pilihan Area" class="bg-white dark:bg-slate-800 p-1.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-        <button type="button" onclick="pilihTabArea('Check In')" id="tab_Check In"
-          class="tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-teal-600 text-white shadow-sm">
-          1. Check In
-        </button>
-        <button type="button" onclick="pilihTabArea('Boarding Lounge')" id="tab_Boarding Lounge"
-          class="tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
-          2. Boarding Lounge
-        </button>
-        <button type="button" onclick="pilihTabArea('Arrival')" id="tab_Arrival"
-          class="tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
-          3. Arrival
-        </button>
-        <button type="button" onclick="pilihTabArea('AIRSIDE')" id="tab_AIRSIDE"
-          class="tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
-          4. AIRSIDE
-        </button>
-      </nav>
+      <!-- Kartu 2: Tab Pemisah Antar Area -->
+      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center text-xs font-extrabold">2</span>
+            Pilih Area Pemeriksaan
+          </h2>
+          <span id="badgeNoArea" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300">
+            Area #1
+          </span>
+        </div>
 
-      <!-- Kartu 2: Daftar Checklist Fasilitas -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h2 id="judulDaftarFasilitas" class="text-base font-bold text-slate-700 dark:text-slate-200">Daftar Fasilitas — Check In</h2>
-          <button type="button" onclick="centangSemua()" 
-            class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline py-1 px-2">
-            ✓ Tandai Semua Normal
+        <div id="areaTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-area="Check In" onclick="pilihTabArea('Check In')"
+            class="tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center">
+            1. Check In
+          </button>
+          <button type="button" data-area="Boarding Lounge" onclick="pilihTabArea('Boarding Lounge')"
+            class="tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center">
+            2. Boarding Lounge
+          </button>
+          <button type="button" data-area="Arrival" onclick="pilihTabArea('Arrival')"
+            class="tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center">
+            3. Arrival
+          </button>
+          <button type="button" data-area="AIRSIDE" onclick="pilihTabArea('AIRSIDE')"
+            class="tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center">
+            4. AIRSIDE
           </button>
         </div>
 
-        <!-- Kontainer Item Fasilitas (Di-render otomatis sesuai tab area aktif) -->
-        <div id="fasilitasContainer" class="space-y-3"></div>
+        <!-- Opsi Merge Evidence Berpasangan (Khusus AIRSIDE) -->
+        <div id="opsiAirsideBox" class="hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+          <span class="text-xs text-slate-600 dark:text-slate-300">Gabungkan sel foto Evidence berpasangan (format AIRSIDE)</span>
+          <input type="checkbox" id="mergeEvidencePairs" checked class="w-4 h-4 accent-teal-600 rounded">
+        </div>
       </section>
 
-      <!-- Kartu 3: Keterangan Keseluruhan -->
+      <!-- Kartu 3: Daftar Fasilitas & Upload Evidence -->
       <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
-        <label for="keterangan" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">
-          Keterangan Area
-        </label>
-        <textarea id="keterangan" name="keterangan" rows="3" required
-          class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 p-3.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
-        >Semua fasilitas di area tersedia dalam keadaan normal</textarea>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center text-xs font-extrabold">3</span>
+              Daftar Fasilitas & Evidence (<span id="judulAreaAktif">Check In</span>)
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih status dan unggah foto dokumentasi per fasilitas</p>
+          </div>
+          <button type="button" onclick="centangSemua()"
+            class="self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition">
+            ✓ Set Semua Normal
+          </button>
+        </div>
+
+        <div id="fasilitasList" class="space-y-3">
+          <!-- Daftar kartu fasilitas di-render oleh JavaScript -->
+        </div>
       </section>
 
-      <!-- Tombol Submit -->
-      <div class="pt-2">
+      <!-- Kartu 4: Keterangan Umum Area -->
+      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-3 mb-4 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center text-xs font-extrabold">4</span>
+          Keterangan Area
+        </h2>
+        <textarea id="keterangan" rows="2" required
+          class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">Semua fasilitas di area tersedia dalam keadaan normal</textarea>
+      </section>
+
+      <!-- Tombol Simpan -->
+      <div class="pt-1">
         <button type="submit" id="submitBtn"
-          class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-teal-600/20 transition-all flex items-center justify-center gap-2 text-base">
+          class="w-full py-3.5 px-6 rounded-xl text-sm sm:text-base font-bold text-white bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg shadow-teal-600/20 transition-all flex items-center justify-center gap-2.5">
+          <span>💾</span>
           <span>Simpan Laporan ke Spreadsheet</span>
         </button>
       </div>
-
     </form>
   </main>
 
   <!-- Modal Tambah / Rename Sheet -->
-  <div id="sheetModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 w-full max-w-md p-6 transition-all">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="modalSheetTitle" class="text-base font-bold text-slate-800 dark:text-slate-100">Tambah Sheet Baru</h3>
-        <button type="button" onclick="tutupModalSheet()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold px-2 py-1">✕</button>
+  <div id="modalSheet" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 max-w-md w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3 mb-4">
+        <h3 id="modalSheetTitle" class="text-base font-bold text-slate-800 dark:text-white">Tambah Sheet Baru</h3>
+        <button type="button" onclick="tutupModalSheet()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold">✕</button>
       </div>
 
       <div class="space-y-4">
-        <div id="oldSheetInfo" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-xs">
-          <span class="text-slate-500 dark:text-slate-400">Nama Sheet Saat Ini:</span>
-          <p id="oldSheetNameText" class="font-bold text-slate-800 dark:text-slate-100 mt-0.5"></p>
+        <div id="infoSheetLamaBox" class="hidden text-xs bg-slate-100 dark:bg-slate-700/60 p-3 rounded-xl text-slate-600 dark:text-slate-300">
+          Sheet saat ini: <strong id="labelSheetLama"></strong>
         </div>
 
         <div>
           <label for="inputNamaSheet" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-            Nama Sheet Baru
+            Nama Sheet
           </label>
           <input type="text" id="inputNamaSheet" placeholder="Contoh: Dinas PS, 13 September 2026"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
         </div>
 
-        <div id="modalShiftWrapper">
-          <label for="modalShiftSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-            Format Jam Sibuk Sheet
+        <div id="opsiShiftModalBox">
+          <label for="selectShiftModal" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Jadwal Shift Template
           </label>
-          <select id="modalShiftSelect"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-            <option value="PAGI" selected>Dinas Pagi/Siang (Sesuai Jadwal Per Area)</option>
-            <option value="MALAM">Dinas Malam (Semua Area: 21:00 WIB)</option>
+          <select id="selectShiftModal"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+            <option value="PAGI">Dinas Pagi / Siang (Sesuai Jadwal Area)</option>
+            <option value="MALAM">Dinas Malam (21:00 WIB)</option>
           </select>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="tutupModalSheet()"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 transition">
             Batal
           </button>
-          <button type="button" id="btnSimpanSheet" onclick="eksekusiAksiSheet()"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 shadow-sm">
+          <button type="button" onclick="eksekusiAksiSheet()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition">
             Simpan
           </button>
         </div>
@@ -246,249 +286,519 @@
     </div>
   </div>
 
-  <!-- Overlay Loading saat Mengirim Data -->
-  <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4 text-white">
-    <div class="loader ease-linear rounded-full border-4 border-t-4 border-slate-200 h-12 w-12 mb-4"></div>
-    <p id="loadingTitle" class="font-bold text-base">Mengirim Data & Mengompresi Foto...</p>
-    <p id="loadingSubtitle" class="text-xs text-slate-300 mt-1 text-center">Mohon tunggu sebentar, sedang memperbarui Google Sheets.</p>
+  <!-- Overlay Loading -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex flex-col items-center justify-center text-white">
+    <div class="loader mb-3" style="width: 36px; height: 36px; border-width: 4px;"></div>
+    <p id="loadingText" class="text-sm font-semibold">Memproses data ke Spreadsheet...</p>
   </div>
 
   <script>
+    // =========================================================================
+    // KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT (UNTUK HOSTING GITHUB PAGES)
+    // =========================================================================
+    const DEFAULT_GAS_WEB_APP_URL = "";
+
+    function getGasUrl() {
+      return localStorage.getItem("GAS_WEB_APP_URL") || DEFAULT_GAS_WEB_APP_URL;
+    }
+
+    function simpanUrlGas() {
+      const val = document.getElementById("gasWebAppUrlInput").value.trim();
+      if (!val || !val.startsWith("https://script.google.com/")) {
+        tampilkanPesan("error", "URL Tidak Valid", "Pastikan URL diawali dengan https://script.google.com/macros/s/...");
+        return;
+      }
+      localStorage.setItem("GAS_WEB_APP_URL", val);
+      perbaruiBadgeKoneksi();
+      tampilkanPesan("success", "URL Tersimpan", "Mencoba membaca daftar sheet dari Google Spreadsheet...");
+      muatDaftarSheet();
+    }
+
+    function perbaruiBadgeKoneksi() {
+      const url = getGasUrl();
+      const badge = document.getElementById("statusKoneksiBadge");
+      const input = document.getElementById("gasWebAppUrlInput");
+      if (input && url) input.value = url;
+      if (badge) {
+        if (url) {
+          badge.textContent = "URL Terkonfigurasi";
+          badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 w-fit";
+        } else {
+          badge.textContent = "Belum Terhubung";
+          badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 w-fit";
+        }
+      }
+    }
+
+    // Helper komunikasi lintas platform (Native Apps Script Iframe ATAU Fetch GitHub Pages)
+    async function panggilBackendAPI(method, action, bodyPayload = {}) {
+      const gasUrl = getGasUrl();
+      if (!gasUrl) {
+        throw new Error("URL Web App Apps Script belum diisi pada kotak koneksi di bagian atas.");
+      }
+
+      if (method === "GET") {
+        const res = await fetch(`${gasUrl}?action=${encodeURIComponent(action)}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const json = await res.json();
+        if (json.status === "error") throw new Error(json.message);
+        return json;
+      } else {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...bodyPayload })
+        });
+        const json = await res.json();
+        if (json.status === "error") throw new Error(json.message);
+        return json;
+      }
+    }
+
+    // Daftar pilihan jam sibuk lengkap
+    const DAFTAR_JAM_SIBUK = [
+      "09:00 WIB",
+      "13:00 WIB",
+      "14:00 WIB",
+      "17:00 WIB",
+      "21:00 WIB",
+      "02:00 WIB"
+    ];
+
     // Daftar fasilitas terpisah per Area
     const FASILITAS_PER_AREA = {
-      "Check In": [
-        { id: "toilet_is01", label: "Toilet Pria/Wanita/Difabel/Nusery IS01", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIS01" },
-        { id: "toilet_is02", label: "Toilet Pria/Wanita/Difabel/Nusery IS02", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIS02" },
-        { id: "musholla", label: "Musholla", sheetText: "Musholla" },
-        { id: "trolley", label: "Trolley Bagasi", sheetText: "Trolley Bagasi" },
-        { id: "counter", label: "Counter & Sistem Check In", sheetText: "Counter & Sistem Check In" },
-        { id: "self_checkin", label: "Self Check In", sheetText: "Self Check In" },
-        { id: "autogate", label: "Autogate Imigrasi", sheetText: "Autogate Imigrasi" },
-        { id: "charging", label: "Charging Station", sheetText: "Charging Station" }
-      ],
-      "Boarding Lounge": [
-        { id: "bl_im01", label: "Toilet Pria/Wanita/Difabel/Nusery IM01", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIM01" },
-        { id: "bl_if02", label: "Toilet Pria/Wanita/Difabel/Nusery IF02", sheetText: "Toilet Pria/Wanita/Difabel/Nusery\nIF02", defaultStatus: "CLOSE" },
-        { id: "bl_if03", label: "Toilet Pria/Wanita/Difabel/Nusery IF03", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF03" },
-        { id: "bl_if04", label: "Toilet Pria/Wanita/Difabel/Nusery IF04", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF04" },
-        { id: "bl_if05", label: "Toilet Pria/Wanita/Difabel/Nusery IF05", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF05", defaultStatus: "CLOSE" },
-        { id: "bl_if06", label: "Toilet Pria/Wanita/Difabel/Nusery IF06", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF06" },
-        { id: "bl_if07", label: "Toilet Pria/Wanita/Difabel/Nusery IF07", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF07" },
-        { id: "bl_if08", label: "Toilet Pria/Wanita/Difabel/Nusery IF08", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF08" },
-        { id: "bl_if09_10", label: "Toilet Pria/Wanita/Difabel/Nusery IF09 / IF10", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF09 / IF10" },
-        { id: "bl_musholla", label: "Musholla", sheetText: "Musholla" },
-        { id: "bl_trolley_cabin", label: "Trolley Cabin", sheetText: "Trolley Cabin" },
-        { id: "bl_charging", label: "Charghing Station", sheetText: "Charghing Station" },
-        { id: "bl_drinking_water", label: "Drinking Water", sheetText: "Drinking Water" },
-        { id: "bl_smoking_area", label: "Smoking Area", sheetText: "Smoking Area" },
-        { id: "bl_kursi_bl", label: "Kursi BL gate 7-8", sheetText: "Kursi BL gate 7-8" },
-        { id: "bl_coworking", label: "Coworking Space", sheetText: "Coworking Space" },
-        { id: "bl_rest_area", label: "Rest Area", sheetText: "Rest Area" },
-        { id: "bl_tv_hiburan", label: "TV Hiburan", sheetText: "TV Hiburan" }
-      ],
-      "Arrival": [
-        { id: "ig01", label: "Toilet Pria/Wanita/Difabel/Nusery IG01", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG01" },
-        { id: "ig02", label: "Toilet Pria/Wanita/Difabel/Nusery IG02", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG02" },
-        { id: "ig03", label: "Toilet Pria/Wanita/Difabel/Nusery IG03", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG03" },
-        { id: "ig04", label: "Toilet Pria/Wanita/Difabel/Nusery IG04", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG04" },
-        { id: "ig05", label: "Toilet Pria/Wanita/Difabel/Nusery IG05", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG05" },
-        { id: "ig06", label: "Toilet Pria/Wanita/Difabel/Nusery IG06", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG06" },
-        { id: "ig07", label: "Toilet Pria/Wanita/Difabel/Nusery IG07", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG07" },
-        { id: "ig08", label: "Toilet Pria/Wanita/Difabel/Nusery IG08", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG08" },
-        { id: "ig09", label: "Toilet Pria/Wanita/Difabel/Nusery IG09", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG09" },
-        { id: "ig011", label: "Toilet Pria/Wanita/Difabel/Nusery IG011", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG011" },
-        { id: "ig012", label: "Toilet Pria/Wanita/Difabel/Nusery IG012", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG012" },
-        { id: "ig013", label: "Toilet Pria/Wanita/Difabel/Nusery IG013", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG013" },
-        { id: "ig014", label: "Toilet Pria/Wanita/Difabel/Nusery IG014", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG014" },
-        { id: "arr_musholla", label: "Musholla", sheetText: "Musholla" },
-        { id: "arr_trolley_bagasi", label: "Trolley Bagasi", sheetText: "Trolley Bagasi" },
-        { id: "arr_trolley_cabin", label: "Trolley Cabin", sheetText: "Trolley Cabin" },
-        { id: "arr_charging", label: "Charging Station", sheetText: "Charging Station" },
-        { id: "arr_autogate", label: "Autogate Imigrasi", sheetText: "Autogate Imigrasi" },
-        { id: "arr_drinking_water", label: "Drinking Water", sheetText: "Drinking Water" },
-        { id: "arr_smoking_area", label: "Smoking Area", sheetText: "Smoking Area" }
-      ],
-      "AIRSIDE": [
-        { id: "makeup_breakdown", label: "Make up / Break down", sheetText: "Make up / Break down" },
-        { id: "toilet_ig24", label: "Toilet IG24", sheetText: "Toilet IG24" },
-        { id: "ig15p", label: "IG15P", sheetText: "IG15P" },
-        { id: "ig15w", label: "IG15W", sheetText: "IG15W" },
-        { id: "ig16p", label: "IG16P", sheetText: "IG16P" },
-        { id: "ig16w", label: "IG16W", sheetText: "IG16W" },
-        { id: "ig17p", label: "IG17P", sheetText: "IG17P" },
-        { id: "ig17w", label: "IG17W", sheetText: "IG17W" },
-        { id: "ig18p", label: "IG18P", sheetText: "IG18P" },
-        { id: "ig19p", label: "IG19P", sheetText: "IG19P" },
-        { id: "ig20p", label: "IG20P", sheetText: "IG20P" },
-        { id: "ig20w", label: "IG20W", sheetText: "IG20W" },
-        { id: "ig21p", label: "IG21P", sheetText: "IG21P" },
-        { id: "ig21w", label: "IG21W", sheetText: "IG21W" },
-        { id: "ig22p", label: "IG22P", sheetText: "IG22P" },
-        { id: "ig22w", label: "IG22W", sheetText: "IG22W" }
-      ]
+      "Check In": {
+        no: 1,
+        jamDefault: ["09:00 WIB", "14:00 WIB"],
+        keteranganDefault: "Semua fasilitas di area tersedia dalam keadaan normal",
+        items: [
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIS01", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIS02", defaultStatus: "✓" },
+          { nama: "Musholla", defaultStatus: "✓" },
+          { nama: "Trolley Bagasi", defaultStatus: "✓" },
+          { nama: "Counter & Sistem Check In", defaultStatus: "✓" },
+          { nama: "Self Check In", defaultStatus: "✓" },
+          { nama: "Autogate Imigrasi", defaultStatus: "✓" },
+          { nama: "Charging Station", defaultStatus: "✓" }
+        ]
+      },
+      "Boarding Lounge": {
+        no: 2,
+        jamDefault: ["09:00 WIB", "14:00 WIB"],
+        keteranganDefault: "Semua fasilitas di area tersedia dalam keadaan normal",
+        items: [
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIM01", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/Nusery\nIF02", defaultStatus: "CLOSE" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIF03", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIF04", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIF05", defaultStatus: "CLOSE" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIF06", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIF07", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIF08", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIF09 / IF10", defaultStatus: "✓" },
+          { nama: "Musholla", defaultStatus: "✓" },
+          { nama: "Trolley Cabin", defaultStatus: "✓" },
+          { nama: "Charghing Station", defaultStatus: "✓" },
+          { nama: "Drinking Water", defaultStatus: "✓" },
+          { nama: "Smoking Area", defaultStatus: "✓" },
+          { nama: "Kursi BL gate 7-8", defaultStatus: "✓" },
+          { nama: "Coworking Space", defaultStatus: "✓" },
+          { nama: "Rest Area", defaultStatus: "✓" },
+          { nama: "TV Hiburan", defaultStatus: "✓" }
+        ]
+      },
+      "Arrival": {
+        no: 3,
+        jamDefault: ["09:00 WIB", "13:00 WIB"],
+        keteranganDefault: "Semua fasilitas di area tersedia",
+        items: [
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG01", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG02", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG03", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG04", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG05", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG06", defaultStatus: "CLOSE" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG07", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG08", defaultStatus: "CLOSE" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG09", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG011", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG012", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG013", defaultStatus: "✓" },
+          { nama: "Toilet Pria/Wanita/Difabel/\nNusery\nIG014", defaultStatus: "✓" },
+          { nama: "Musholla", defaultStatus: "✓" },
+          { nama: "Trolley Bagasi", defaultStatus: "✓" },
+          { nama: "Trolley Cabin", defaultStatus: "✓" },
+          { nama: "Charging Station", defaultStatus: "✓" },
+          { nama: "Autogate Imigrasi", defaultStatus: "✓" },
+          { nama: "Drinking Water", defaultStatus: "✓" },
+          { nama: "Smoking Area", defaultStatus: "✓" }
+        ]
+      },
+      "AIRSIDE": {
+        no: 4,
+        jamDefault: ["17:00 WIB"],
+        keteranganDefault: "Semua fasilitas di area tersedia dalam keadaan normal",
+        items: [
+          { nama: "Make up / Break down", defaultStatus: "✓" },
+          { nama: "Toilet IG24", defaultStatus: "✓" },
+          { nama: "IG15P", defaultStatus: "✓" },
+          { nama: "IG15W", defaultStatus: "✓" },
+          { nama: "IG16P", defaultStatus: "✓" },
+          { nama: "IG16W", defaultStatus: "✓" },
+          { nama: "IG17P", defaultStatus: "✓" },
+          { nama: "IG17W", defaultStatus: "✓" },
+          { nama: "IG18P", defaultStatus: "✓" },
+          { nama: "IG19P", defaultStatus: "✓" },
+          { nama: "IG20P", defaultStatus: "✓" },
+          { nama: "IG20W", defaultStatus: "✓" },
+          { nama: "IG21P", defaultStatus: "✓" },
+          { nama: "IG21W", defaultStatus: "✓" },
+          { nama: "IG22P", defaultStatus: "✓" },
+          { nama: "IG22W", defaultStatus: "✓" }
+        ]
+      }
     };
 
     let areaAktif = "Check In";
-
-    const JADWAL_JAM_PER_AREA = {
-      "Check In": ["09:00 WIB", "14:00 WIB"],
-      "Boarding Lounge": ["09:00 WIB", "14:00 WIB"],
-      "Arrival": ["09:00 WIB", "13:00 WIB"],
-      "AIRSIDE": ["17:00 WIB"]
-    };
-
-    function getDaftarFasilitasAktif() {
-      return FASILITAS_PER_AREA[areaAktif] || FASILITAS_PER_AREA["Check In"];
-    }
-
-    // Memperbarui pilihan dropdown Jam Sibuk sesuai Area & Shift Dinas aktif
-    function perbaruiOpsiJamSibuk() {
-      const shift = document.getElementById("shiftDinas").value;
-      const jamSelect = document.getElementById("jamSibuk");
-      const daftarJam = shift === "MALAM"
-        ? ["21:00 WIB"]
-        : (JADWAL_JAM_PER_AREA[areaAktif] || ["09:00 WIB"]);
-
-      jamSelect.innerHTML = "";
-      daftarJam.forEach((jam, idx) => {
-        const opt = document.createElement("option");
-        opt.value = jam;
-        opt.textContent = shift === "MALAM" ? `${jam} (Shift Malam)` : jam;
-        if (idx === 0) opt.selected = true;
-        jamSelect.appendChild(opt);
-      });
-    }
-
-    // Menyesuaikan pilihan Jam Sibuk saat Shift Dinas diubah (Pagi/Siang vs Malam)
-    function ubahShiftDinas() {
-      perbaruiOpsiJamSibuk();
-    }
-
-    // Berpindah antar tab area (Check In, Boarding Lounge, Arrival, AIRSIDE)
-    function pilihTabArea(namaArea) {
-      areaAktif = namaArea;
-      document.getElementById("area").value = namaArea;
-      document.getElementById("judulDaftarFasilitas").textContent = `Daftar Fasilitas — ${namaArea}`;
-
-      // Perbarui gaya tombol tab aktif
-      document.querySelectorAll(".tab-area").forEach(btn => {
-        btn.className = "tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700";
-      });
-      const activeBtn = document.getElementById(`tab_${namaArea}`);
-      if (activeBtn) {
-        activeBtn.className = "tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-teal-600 text-white shadow-sm";
-      }
-
-      // Sesuaikan dropdown jam sibuk dengan aturan area & shift aktif
-      perbaruiOpsiJamSibuk();
-      renderFasilitas();
-    }
-
-    // Menyimpan data foto yang sudah dikompresi dalam format Base64 per fasilitas
-    const evidenceStorage = {};
-    let modeModalSheet = "tambah"; // 'tambah' atau 'rename'
+    let modeModalSheet = "tambah";
+    let stateFasilitas = [];
 
     // Inisialisasi halaman saat dimuat
     document.addEventListener("DOMContentLoaded", () => {
-      // Set default tanggal ke hari ini
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Date().toISOString().split("T")[0];
       document.getElementById("tanggal").value = today;
+
+      const isNativeGAS = typeof google !== "undefined" && google.script && google.script.run;
+      if (!isNativeGAS) {
+        document.getElementById("githubApiCard").classList.remove("hidden");
+        perbaruiBadgeKoneksi();
+      }
 
       pilihTabArea("Check In");
       muatDaftarSheet();
     });
 
-    // Memuat daftar sheet yang ada di Google Spreadsheet ke dropdown
-    function muatDaftarSheet(selectedSheetName = null) {
-      const selectEl = document.getElementById("pilihSheet");
-      
-      if (typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler((sheetNames) => {
-            const currentVal = selectedSheetName || selectEl.value;
-            selectEl.innerHTML = `<option value="AUTO">Otomatis (Sesuai Tanggal Dinas)</option>`;
-            
-            sheetNames.forEach(name => {
-              const opt = document.createElement("option");
-              opt.value = name;
-              opt.textContent = name;
-              selectEl.appendChild(opt);
-            });
+    // Render checkbox jam sibuk
+    function renderJamSibuk(jamTerpilihList = []) {
+      const container = document.getElementById("jamSibukContainer");
+      container.innerHTML = "";
 
-            if (currentVal && (currentVal === "AUTO" || sheetNames.includes(currentVal))) {
-              selectEl.value = currentVal;
-            }
-          })
-          .withFailureHandler((err) => {
-            console.error("Gagal memuat daftar sheet:", err);
-          })
-          .getDaftarSheet();
-      } else {
-        // Data contoh untuk pratinjau lokal
-        if (selectEl.options.length <= 1) {
-          const dummyOpt = document.createElement("option");
-          dummyOpt.value = "Dinas PS, 12 September 2026";
-          dummyOpt.textContent = "Dinas PS, 12 September 2026";
-          selectEl.appendChild(dummyOpt);
+      DAFTAR_JAM_SIBUK.forEach((jam) => {
+        const isChecked = jamTerpilihList.includes(jam);
+        const label = document.createElement("label");
+        label.className = `flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all text-xs font-semibold ${
+          isChecked
+            ? "bg-teal-50 dark:bg-teal-900/40 border-teal-500 text-teal-800 dark:text-teal-200"
+            : "bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300"
+        }`;
+
+        label.innerHTML = `
+          <input type="checkbox" name="jamSibuk" value="${jam}" ${isChecked ? "checked" : ""}
+            onchange="perbaruiStyleJamCheckbox()"
+            class="w-4 h-4 accent-teal-600 rounded">
+          <span>${jam}</span>
+        `;
+        container.appendChild(label);
+      });
+    }
+
+    function perbaruiStyleJamCheckbox() {
+      const checkboxes = document.querySelectorAll('input[name="jamSibuk"]');
+      checkboxes.forEach((cb) => {
+        const lbl = cb.closest("label");
+        if (cb.checked) {
+          lbl.className = "flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all text-xs font-semibold bg-teal-50 dark:bg-teal-900/40 border-teal-500 text-teal-800 dark:text-teal-200";
+        } else {
+          lbl.className = "flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all text-xs font-semibold bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300";
         }
+      });
+    }
+
+    function getDaftarJamTerpilih() {
+      return Array.from(document.querySelectorAll('input[name="jamSibuk"]:checked')).map((el) => el.value);
+    }
+
+    function pilihSemuaJam() {
+      const terpilih = getDaftarJamTerpilih();
+      if (terpilih.length === DAFTAR_JAM_SIBUK.length) {
+        ubahShiftDinas();
+      } else {
+        renderJamSibuk([...DAFTAR_JAM_SIBUK]);
       }
     }
 
-    // Membuka modal tambah atau rename sheet
+    function ubahShiftDinas() {
+      const shift = document.getElementById("shiftDinas").value;
+      if (shift === "MALAM") {
+        renderJamSibuk(["21:00 WIB"]);
+      } else {
+        const config = FASILITAS_PER_AREA[areaAktif];
+        renderJamSibuk(config ? config.jamDefault : ["09:00 WIB"]);
+      }
+    }
+
+    // Pilih Tab Area
+    function pilihTabArea(namaArea) {
+      areaAktif = namaArea;
+      const config = FASILITAS_PER_AREA[namaArea];
+
+      document.querySelectorAll(".tab-area-btn").forEach((btn) => {
+        if (btn.dataset.area === namaArea) {
+          btn.className = "tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center bg-teal-600 text-white border-teal-600 shadow-sm";
+        } else {
+          btn.className = "tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center bg-slate-50 dark:bg-slate-700/50 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-slate-100";
+        }
+      });
+
+      document.getElementById("badgeNoArea").textContent = `Area #${config.no}`;
+      document.getElementById("judulAreaAktif").textContent = namaArea;
+      document.getElementById("keterangan").value = config.keteranganDefault;
+
+      const opsiAirsideBox = document.getElementById("opsiAirsideBox");
+      if (namaArea === "AIRSIDE") {
+        opsiAirsideBox.classList.remove("hidden");
+      } else {
+        opsiAirsideBox.classList.add("hidden");
+      }
+
+      ubahShiftDinas();
+
+      stateFasilitas = config.items.map((item) => ({
+        fasilitas: item.nama,
+        status: item.defaultStatus,
+        evidenceBase64: "",
+        catatan: ""
+      }));
+
+      renderFasilitas();
+    }
+
+    // Render daftar fasilitas beserta form upload evidence
+    function renderFasilitas() {
+      const container = document.getElementById("fasilitasList");
+      container.innerHTML = "";
+
+      stateFasilitas.forEach((item, idx) => {
+        const isClose = item.status === "CLOSE";
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-xl border transition-all ${
+          isClose
+            ? "bg-red-50/90 dark:bg-red-950/40 border-red-300 dark:border-red-800"
+            : "bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600"
+        }`;
+
+        const namaTampil = item.fasilitas.replace(/\n/g, " ");
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md ${
+                isClose
+                  ? "bg-red-600 text-white"
+                  : "bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200"
+              }">${idx + 1}</span>
+              <div>
+                <h3 class="text-sm font-bold ${isClose ? "text-red-700 dark:text-red-300" : "text-slate-800 dark:text-white"}">
+                  ${namaTampil}
+                </h3>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="ubahStatusFasilitas(${idx}, '✓')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                  item.status === "✓"
+                    ? "bg-emerald-600 text-white border-emerald-600"
+                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
+                }">✓ Normal</button>
+
+              <button type="button" onclick="ubahStatusFasilitas(${idx}, 'X')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                  item.status === "X"
+                    ? "bg-amber-500 text-white border-amber-500"
+                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
+                }">X Kendala</button>
+
+              <button type="button" onclick="ubahStatusFasilitas(${idx}, 'CLOSE')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                  item.status === "CLOSE"
+                    ? "bg-red-600 text-white border-red-600"
+                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
+                }">CLOSE</button>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t ${isClose ? "border-red-200 dark:border-red-900/50" : "border-slate-200/70 dark:border-slate-600/50"} grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                Foto Evidence ${isClose ? "(Tidak wajib saat CLOSE)" : ""}
+              </label>
+              <div class="flex items-center gap-2">
+                <input type="file" accept="image/*" capture="environment"
+                  onchange="prosesUploadFoto(event, ${idx})"
+                  ${isClose ? "disabled" : ""}
+                  class="block w-full text-xs text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 disabled:opacity-40">
+                ${item.evidenceBase64 ? `
+                  <div class="relative shrink-0">
+                    <img src="${item.evidenceBase64}" alt="Preview" class="w-10 h-10 object-cover rounded-lg border border-slate-300">
+                    <button type="button" onclick="hapusFoto(${idx})" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center">✕</button>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                Catatan Temuan (Opsional)
+              </label>
+              <input type="text" value="${item.catatan || ""}"
+                oninput="stateFasilitas[${idx}].catatan = this.value"
+                placeholder="Contoh: Handsoap error 1 unit (wanita)"
+                class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function ubahStatusFasilitas(idx, statusBaru) {
+      stateFasilitas[idx].status = statusBaru;
+      if (statusBaru === "CLOSE") {
+        stateFasilitas[idx].evidenceBase64 = "";
+      }
+      renderFasilitas();
+    }
+
+    function centangSemua() {
+      stateFasilitas.forEach((item) => {
+        item.status = "✓";
+      });
+      renderFasilitas();
+    }
+
+    function hapusFoto(idx) {
+      stateFasilitas[idx].evidenceBase64 = "";
+      renderFasilitas();
+    }
+
+    // Kompresi otomatis foto agar ringan saat disimpan ke sel Google Sheets
+    function prosesUploadFoto(event, idx) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 420;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          stateFasilitas[idx].evidenceBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          renderFasilitas();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Memuat daftar sheet dari Google Spreadsheet
+    function muatDaftarSheet(selectedSheetName = null) {
+      const selectEl = document.getElementById("pilihSheet");
+      const perbaruiDropdown = (sheetNames) => {
+        const currentVal = selectedSheetName || selectEl.value;
+        selectEl.innerHTML = `<option value="AUTO">Otomatis (Sesuai Tanggal Dinas)</option>`;
+        sheetNames.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          selectEl.appendChild(opt);
+        });
+        if (currentVal && (currentVal === "AUTO" || sheetNames.includes(currentVal))) {
+          selectEl.value = currentVal;
+        }
+      };
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(perbaruiDropdown)
+          .withFailureHandler((err) => console.error("Gagal memuat daftar sheet:", err))
+          .getDaftarSheet();
+      } else if (getGasUrl()) {
+        panggilBackendAPI("GET", "getSheets")
+          .then((res) => perbaruiDropdown(res.data || []))
+          .catch((err) => console.error("Gagal membaca sheet dari GAS API:", err));
+      } else if (selectEl.options.length <= 1) {
+        const dummyOpt = document.createElement("option");
+        dummyOpt.value = "Dinas PS, 12 September 2026";
+        dummyOpt.textContent = "Dinas PS, 12 September 2026";
+        selectEl.appendChild(dummyOpt);
+      }
+    }
+
+    // Modal Tambah / Rename Sheet
     function bukaModalSheet(mode) {
       modeModalSheet = mode;
-      const modal = document.getElementById("sheetModal");
+      const modal = document.getElementById("modalSheet");
       const title = document.getElementById("modalSheetTitle");
-      const oldInfo = document.getElementById("oldSheetInfo");
-      const oldText = document.getElementById("oldSheetNameText");
-      const shiftWrapper = document.getElementById("modalShiftWrapper");
-      const input = document.getElementById("inputNamaSheet");
-      const selectVal = document.getElementById("pilihSheet").value;
+      const infoLamaBox = document.getElementById("infoSheetLamaBox");
+      const opsiShiftBox = document.getElementById("opsiShiftModalBox");
+      const inputNama = document.getElementById("inputNamaSheet");
 
-      if (mode === "rename") {
-        if (selectVal === "AUTO") {
-          tampilkanPesan("error", "Pilih Sheet Terlebih Dahulu", "Silakan pilih nama sheet spesifik pada dropdown 'Target Sheet Tujuan' yang ingin diubah namanya.");
+      if (mode === "tambah") {
+        title.textContent = "Tambah Sheet Baru";
+        infoLamaBox.classList.add("hidden");
+        opsiShiftBox.classList.remove("hidden");
+        const tglVal = document.getElementById("tanggal").value;
+        inputNama.value = tglVal ? `Dinas PS, ${formatTanggalIndo(tglVal)}` : "";
+      } else {
+        const sheetTerpilih = document.getElementById("pilihSheet").value;
+        if (!sheetTerpilih || sheetTerpilih === "AUTO") {
+          tampilkanPesan("error", "Pilih Sheet Dahulu", "Pilih nama sheet yang ingin diubah namanya pada dropdown Target Sheet Aktif.");
           return;
         }
         title.textContent = "Ubah Nama (Rename) Sheet";
-        oldInfo.classList.remove("hidden");
-        shiftWrapper.classList.add("hidden");
-        oldText.textContent = selectVal;
-        input.value = selectVal;
-      } else {
-        title.textContent = "Tambah Sheet Baru";
-        oldInfo.classList.add("hidden");
-        shiftWrapper.classList.remove("hidden");
-        document.getElementById("modalShiftSelect").value = document.getElementById("shiftDinas").value;
-        // Isi saran nama otomatis berdasarkan tanggal yang dipilih
-        const rawDate = document.getElementById("tanggal").value;
-        input.value = rawDate ? `Dinas PS, ${formatTanggalIndo(rawDate)}` : "";
+        infoLamaBox.classList.remove("hidden");
+        opsiShiftBox.classList.add("hidden");
+        document.getElementById("labelSheetLama").textContent = sheetTerpilih;
+        inputNama.value = sheetTerpilih;
       }
 
       modal.classList.remove("hidden");
-      input.focus();
     }
 
     function tutupModalSheet() {
-      document.getElementById("sheetModal").classList.add("hidden");
+      document.getElementById("modalSheet").classList.add("hidden");
     }
 
-    // Menjalankan proses tambah atau rename sheet ke backend GAS
     function eksekusiAksiSheet() {
       const namaBaru = document.getElementById("inputNamaSheet").value.trim();
-      const namaLama = document.getElementById("pilihSheet").value;
-      const shiftModal = document.getElementById("modalShiftSelect").value;
-
       if (!namaBaru) {
-        tampilkanPesan("error", "Nama Kosong", "Nama sheet tidak boleh kosong.");
+        tampilkanPesan("error", "Nama Kosong", "Silakan masukkan nama sheet terlebih dahulu.");
         return;
       }
 
+      const namaLama = document.getElementById("pilihSheet").value;
+      const shiftModal = document.getElementById("selectShiftModal").value;
+
       tutupModalSheet();
-      tampilkanLoading(
-        modeModalSheet === "tambah" ? "Membuat Sheet Baru..." : "Mengubah Nama Sheet...",
-        "Sedang menyinkronkan dengan Google Sheets."
-      );
+      tampilkanLoading(modeModalSheet === "tambah" ? "Membuat sheet baru..." : "Mengubah nama sheet...");
 
       if (typeof google !== "undefined" && google.script && google.script.run) {
         const handlerSukses = (res) => {
@@ -512,838 +822,154 @@
             .withFailureHandler(handlerGagal)
             .renameSheet(namaLama, namaBaru);
         }
+      } else if (getGasUrl()) {
+        const actionName = modeModalSheet === "tambah" ? "tambahSheet" : "renameSheet";
+        const bodyData = modeModalSheet === "tambah"
+          ? { namaSheetBaru: namaBaru, shiftDinas: shiftModal }
+          : { namaLama: namaLama, namaBaru: namaBaru };
+
+        panggilBackendAPI("POST", actionName, bodyData)
+          .then((res) => {
+            sembunyikanLoading();
+            tampilkanPesan("success", "Berhasil!", res.message);
+            muatDaftarSheet(res.data.sheetName);
+          })
+          .catch((err) => {
+            sembunyikanLoading();
+            tampilkanPesan("error", "Gagal Memproses Sheet", err.message);
+          });
       } else {
-        // Simulasi lokal
         setTimeout(() => {
           sembunyikanLoading();
-          const selectEl = document.getElementById("pilihSheet");
-          if (modeModalSheet === "tambah") {
-            const opt = document.createElement("option");
-            opt.value = namaBaru;
-            opt.textContent = namaBaru;
-            selectEl.appendChild(opt);
-            selectEl.value = namaBaru;
-            tampilkanPesan("success", "Sheet Ditambahkan (Mode Pratinjau)", `Sheet "${namaBaru}" siap dipilih.`);
-          } else {
-            const selectedOpt = selectEl.options[selectEl.selectedIndex];
-            selectedOpt.value = namaBaru;
-            selectedOpt.textContent = namaBaru;
-            tampilkanPesan("success", "Sheet Diubah (Mode Pratinjau)", `Nama sheet diubah menjadi "${namaBaru}".`);
-          }
+          tampilkanPesan("info", "Mode Pratinjau", "Hubungkan URL Web App Apps Script terlebih dahulu untuk menjalankan manajemen sheet secara langsung.");
         }, 400);
       }
     }
 
-    function tampilkanLoading(judul, subjudul) {
-      document.getElementById("loadingTitle").textContent = judul;
-      document.getElementById("loadingSubtitle").textContent = subjudul;
-      document.getElementById("loadingOverlay").classList.remove("hidden");
-    }
-
-    function sembunyikanLoading() {
-      document.getElementById("loadingOverlay").classList.add("hidden");
-    }
-
-    function formatTanggalIndo(rawDate) {
-      const bulanIndo = [
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-      ];
-      if (!rawDate) return "";
-      const [tahun, bulan, hari] = rawDate.split("-");
-      return `${parseInt(hari, 10)} ${bulanIndo[parseInt(bulan, 10) - 1]} ${tahun}`;
-    }
-
-    // Render kartu input untuk masing-masing fasilitas sesuai area yang dipilih
-    function renderFasilitas() {
-      const container = document.getElementById("fasilitasContainer");
-      const daftarAktif = getDaftarFasilitasAktif();
-      container.innerHTML = "";
-
-      daftarAktif.forEach((item, index) => {
-        const initStatus = item.defaultStatus || "✓";
-        const isClose = initStatus === "CLOSE";
-        const card = document.createElement("div");
-        card.id = `card_${item.id}`;
-        card.className = `bg-white dark:bg-slate-800 rounded-2xl shadow-sm border p-4 sm:p-5 transition-all ${
-          isClose ? "border-red-500 bg-red-50/60 dark:bg-red-950/30" : "border-slate-200 dark:border-slate-700"
-        }`;
-        
-        card.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <!-- Nama Fasilitas -->
-            <div class="flex-1">
-              <span class="inline-block text-[11px] font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/40 px-2 py-0.5 rounded-md mb-1">
-                #${index + 1}
-              </span>
-              <h3 class="font-semibold text-sm sm:text-base text-slate-800 dark:text-slate-100">
-                ${item.label}
-              </h3>
-            </div>
-
-            <!-- Kontrol Status (✓ / X / CLOSE) & Upload Foto -->
-            <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-700">
-              
-              <!-- Pilihan Status Checklist -->
-              <div class="flex rounded-xl bg-slate-100 dark:bg-slate-700 p-1">
-                <label class="cursor-pointer">
-                  <input type="radio" name="status_${item.id}" value="✓" ${initStatus === "✓" ? "checked" : ""} onchange="ubahStatusItem('${item.id}', '✓')" class="peer sr-only">
-                  <span class="block px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-300 peer-checked:bg-teal-600 peer-checked:text-white transition-all">
-                    ✓
-                  </span>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="status_${item.id}" value="X" ${initStatus === "X" ? "checked" : ""} onchange="ubahStatusItem('${item.id}', 'X')" class="peer sr-only">
-                  <span class="block px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-300 peer-checked:bg-amber-600 peer-checked:text-white transition-all">
-                    X
-                  </span>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="status_${item.id}" value="CLOSE" ${initStatus === "CLOSE" ? "checked" : ""} onchange="ubahStatusItem('${item.id}', 'CLOSE')" class="peer sr-only">
-                  <span class="block px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-300 peer-checked:bg-red-600 peer-checked:text-white transition-all">
-                    CLOSE
-                  </span>
-                </label>
-              </div>
-
-              <!-- Tombol Upload Evidence Foto -->
-              <div id="fotoWrapper_${item.id}" class="relative ${isClose ? "opacity-40 pointer-events-none" : ""}">
-                <input type="file" id="file_${item.id}" accept="image/*" capture="environment" class="hidden" 
-                  onchange="prosesGambar(event, '${item.id}')">
-                <label for="file_${item.id}" id="label_${item.id}"
-                  class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-600 transition-all">
-                  <span>📷</span>
-                  <span id="text_${item.id}">Foto</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Input Catatan Temuan Tambahan per Baris (Muncul di Kolom H) -->
-          <div class="mt-3">
-            <input type="text" id="catatan_${item.id}" placeholder="Catatan temuan khusus (opsional, misal: Handsoap error 1 unit)..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 outline-none">
-          </div>
-
-          <!-- Area Preview Foto (Muncul jika foto dipilih) -->
-          <div id="previewBox_${item.id}" class="hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <img id="img_${item.id}" src="" alt="Preview Evidence" class="w-16 h-16 object-cover rounded-xl border border-slate-300 dark:border-slate-600">
-              <div>
-                <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Foto siap diunggah</p>
-                <p class="text-[11px] text-slate-400">Otomatis disesuaikan ke sel spreadsheet</p>
-              </div>
-            </div>
-            <button type="button" onclick="hapusGambar('${item.id}')" 
-              class="text-xs font-semibold text-rose-500 hover:text-rose-600 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40">
-              Hapus
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    // Menyesuaikan tampilan kartu saat status CLOSE dipilih (highlight merah & sembunyikan foto)
-    function ubahStatusItem(id, status) {
-      const card = document.getElementById(`card_${id}`);
-      const fotoWrapper = document.getElementById(`fotoWrapper_${id}`);
-      if (status === "CLOSE") {
-        card.classList.add("border-red-500", "bg-red-50/60", "dark:bg-red-950/30");
-        fotoWrapper.classList.add("opacity-40", "pointer-events-none");
-        hapusGambar(id);
-      } else {
-        card.classList.remove("border-red-500", "bg-red-50/60", "dark:bg-red-950/30");
-        fotoWrapper.classList.remove("opacity-40", "pointer-events-none");
-      }
-    }
-
-    // Set semua radio button ke centang (✓)
-    function centangSemua() {
-      getDaftarFasilitasAktif().forEach(item => {
-        const radioCheck = document.querySelector(`input[name="status_${item.id}"][value="✓"]`);
-        if (radioCheck) {
-          radioCheck.checked = true;
-          ubahStatusItem(item.id, "✓");
-        }
-      });
-      tampilkanPesan("info", "Semua Diperbarui", "Seluruh fasilitas ditandai normal (✓).");
-    }
-
-    // Mengompresi gambar di sisi klien agar cepat dikirim ke Google Apps Script
-    function prosesGambar(event, id) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 400; // Ukuran optimal untuk sel spreadsheet
-          const scaleSize = MAX_WIDTH / img.width;
-          canvas.width = MAX_WIDTH;
-          canvas.height = img.height * scaleSize;
-
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          // Kompres ke JPEG kualitas 75%
-          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
-          evidenceStorage[id] = compressedDataUrl;
-
-          // Tampilkan preview
-          document.getElementById(`img_${id}`).src = compressedDataUrl;
-          document.getElementById(`previewBox_${id}`).classList.remove("hidden");
-          document.getElementById(`text_${id}`).textContent = "Ganti";
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // Menghapus gambar yang sudah dipilih
-    function hapusGambar(id) {
-      delete evidenceStorage[id];
-      document.getElementById(`file_${id}`).value = "";
-      document.getElementById(`previewBox_${id}`).classList.add("hidden");
-      document.getElementById(`text_${id}`).textContent = "Foto";
-    }
-
-    // Menampilkan kotak notifikasi kustom (pengganti alert)
-    function tampilkanPesan(tipe, judul, teks) {
-      const box = document.getElementById("messageBox");
-      const icon = document.getElementById("messageIcon");
-      const titleEl = document.getElementById("messageTitle");
-      const textEl = document.getElementById("messageText");
-
-      box.className = "mb-6 p-4 rounded-xl border shadow-sm transition-all duration-300";
-      if (tipe === "success") {
-        box.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-800", "dark:bg-emerald-950/60", "dark:border-emerald-800", "dark:text-emerald-200");
-        icon.textContent = "✅";
-      } else if (tipe === "error") {
-        box.classList.add("bg-rose-50", "border-rose-200", "text-rose-800", "dark:bg-rose-950/60", "dark:border-rose-800", "dark:text-rose-200");
-        icon.textContent = "⚠️";
-      } else {
-        box.classList.add("bg-teal-50", "border-teal-200", "text-teal-800", "dark:bg-teal-950/60", "dark:border-teal-800", "dark:text-teal-200");
-        icon.textContent = "ℹ️";
-      }
-
-      titleEl.textContent = judul;
-      textEl.textContent = teks;
-      box.classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function tutupPesan() {
-      document.getElementById("messageBox").classList.add("hidden");
-    }
-
-    // Menangani pengiriman form
-    document.getElementById("checklistForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-      tutupPesan();
-
-      // Format tanggal menjadi bahasa Indonesia (contoh: 12 September 2026)
-      const rawDate = document.getElementById("tanggal").value;
-      const formattedDate = formatTanggalIndo(rawDate);
-      const targetSheet = document.getElementById("pilihSheet").value;
-
-      // Susun payload data untuk dikirim ke Google Apps Script
-      const payload = {
-        targetSheet: targetSheet,
-        tanggalFormatted: formattedDate,
-        shiftDinas: document.getElementById("shiftDinas").value,
-        area: areaAktif,
-        jamSibuk: document.getElementById("jamSibuk").value,
-        keterangan: document.getElementById("keterangan").value,
-        mergeEvidencePairs: areaAktif === "AIRSIDE",
-        items: getDaftarFasilitasAktif().map(item => {
-          const status = document.querySelector(`input[name="status_${item.id}"]:checked`).value;
-          const catatan = document.getElementById(`catatan_${item.id}`).value.trim();
-          return {
-            fasilitas: item.sheetText,
-            status: status,
-            catatan: catatan || null,
-            evidenceBase64: status === "CLOSE" ? null : (evidenceStorage[item.id] || null)
-          };
-        })
-      };
-
-      // Tampilkan loading overlay
-      tampilkanLoading("Mengirim Data & Mengompresi Foto...", "Mohon tunggu sebentar, sedang memperbarui Google Sheets.");
-      document.getElementById("submitBtn").disabled = true;
-
-      // Cek apakah berjalan di dalam Google Apps Script Web App
-      if (typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler((res) => {
-            sembunyikanLoading();
-            document.getElementById("submitBtn").disabled = false;
-            tampilkanPesan("success", "Berhasil Disimpan!", res || "Data dan foto evidence telah masuk ke Google Sheets.");
-            muatDaftarSheet();
-          })
-          .withFailureHandler((err) => {
-            sembunyikanLoading();
-            document.getElementById("submitBtn").disabled = false;
-            tampilkanPesan("error", "Gagal Menyimpan", err.message || "Terjadi kesalahan saat menyimpan ke spreadsheet.");
-          })
-          .simpanDataDariForm(payload);
-      } else {
-        // Simulasi jika file HTML dibuka langsung di browser lokal (bukan via Web App GAS)
-        setTimeout(() => {
-          sembunyikanLoading();
-          document.getElementById("submitBtn").disabled = false;
-          console.log("Payload siap dikirim ke GAS:", payload);
-          tampilkanPesan(
-            "info", 
-            "Mode Pratinjau Lokal", 
-            "Form berfungsi dengan baik! Deploy kode.gs dan index.html sebagai Web App di Google Apps Script agar data langsung tersimpan ke Sheets."
-          );
-        }, 800);
-      }
-    });
-  </script>
-</body>
-</html><!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checklist Fasilitas Terminal 3</title>
-  <!-- Memuat Tailwind CSS untuk desain responsif & modern -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Memuat Google Fonts: Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-    /* Animasi loading spinner */
-    .loader {
-      border-top-color: #4DB6AC;
-      animation: spinner 0.8s linear infinite;
-    }
-    @keyframes spinner {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-  </style>
-</head>
-<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen pb-12 transition-colors duration-200">
-
-  <!-- Header Banner -->
-  <header class="bg-teal-600 dark:bg-teal-700 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-      <div>
-        <h1 class="text-lg sm:text-xl font-bold leading-tight">Checklist Fasilitas Terminal 3</h1>
-        <p class="text-xs sm:text-sm text-teal-100">Area Internasional • Bandara Soekarno-Hatta</p>
-      </div>
-      <span class="bg-teal-800/60 text-xs font-semibold px-3 py-1.5 rounded-full border border-teal-400/30">
-        Dinas PS
-      </span>
-    </div>
-  </header>
-
-  <!-- Kontainer Utama Form -->
-  <main class="max-w-3xl mx-auto px-4 mt-6">
-    
-    <!-- Kotak Pesan / Notifikasi Pengganti Alert -->
-    <div id="messageBox" class="hidden mb-6 p-4 rounded-xl border shadow-sm transition-all duration-300" role="alert">
-      <div class="flex items-start gap-3">
-        <div id="messageIcon" class="mt-0.5 text-lg"></div>
-        <div class="flex-1">
-          <h3 id="messageTitle" class="font-bold text-sm"></h3>
-          <p id="messageText" class="text-xs sm:text-sm mt-1 opacity-90"></p>
-        </div>
-        <button type="button" onclick="tutupPesan()" class="text-sm font-bold opacity-60 hover:opacity-100 px-2 py-1">✕</button>
-      </div>
-    </div>
-
-    <form id="checklistForm" class="space-y-6">
-      
-      <!-- Kartu 0: Manajemen Sheet (Pilih, Tambah, & Rename Sheet) -->
-      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold text-teal-600 dark:text-teal-400 flex items-center gap-2">
-            <span>📑</span> Pengaturan Sheet Spreadsheet
-          </h2>
-          <button type="button" onclick="muatDaftarSheet()" title="Segarkan Daftar Sheet"
-            class="text-xs font-semibold text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700">
-            🔄 Refresh
-          </button>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3">
-          <!-- Dropdown Pilih Sheet Aktif -->
-          <div class="flex-1">
-            <label for="pilihSheet" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Target Sheet Tujuan
-            </label>
-            <select id="pilihSheet" name="pilihSheet"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-              <option value="AUTO">Otomatis (Sesuai Tanggal Dinas)</option>
-            </select>
-          </div>
-
-          <!-- Tombol Aksi Tambah & Rename Sheet -->
-          <div class="flex items-end gap-2">
-            <button type="button" onclick="bukaModalSheet('tambah')"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-700 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-all">
-              <span>➕</span> Tambah Sheet
-            </button>
-            <button type="button" onclick="bukaModalSheet('rename')"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-all">
-              <span>✏️</span> Rename
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Kartu 1: Informasi Sesi & Dinas -->
-      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
-        <h2 class="text-base font-bold text-teal-600 dark:text-teal-400 mb-4 flex items-center gap-2">
-          <span>📋</span> Informasi Jadwal & Area
-        </h2>
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Tanggal Laporan -->
-          <div>
-            <label for="tanggal" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Tanggal Dinas
-            </label>
-            <input type="date" id="tanggal" name="tanggal" required
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-          </div>
-
-          <!-- Shift Dinas -->
-          <div>
-            <label for="shiftDinas" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Shift Dinas
-            </label>
-            <select id="shiftDinas" name="shiftDinas" onchange="ubahShiftDinas()"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-              <option value="PAGI" selected>Dinas Pagi/Siang</option>
-              <option value="MALAM">Dinas Malam (21:00 WIB)</option>
-            </select>
-          </div>
-
-          <!-- Area -->
-          <div>
-            <label for="area" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Area Aktif
-            </label>
-            <input type="text" id="area" name="area" value="Check In" readonly
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-700/80 px-3.5 py-2.5 text-sm font-bold text-teal-700 dark:text-teal-300 outline-none cursor-default">
-          </div>
-
-          <!-- Jam Sibuk -->
-          <div>
-            <label for="jamSibuk" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Jam Sibuk
-            </label>
-            <select id="jamSibuk" name="jamSibuk" required
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-              <option value="09:00 WIB" selected>09:00 WIB</option>
-              <option value="14:00 WIB">14:00 WIB</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <!-- Navigasi Tab Pemisah Antar Area -->
-      <nav aria-label="Pilihan Area" class="bg-white dark:bg-slate-800 p-1.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-        <button type="button" onclick="pilihTabArea('Check In')" id="tab_Check In"
-          class="tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-teal-600 text-white shadow-sm">
-          1. Check In
-        </button>
-        <button type="button" onclick="pilihTabArea('Boarding Lounge')" id="tab_Boarding Lounge"
-          class="tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
-          2. Boarding Lounge
-        </button>
-        <button type="button" onclick="pilihTabArea('Arrival')" id="tab_Arrival"
-          class="tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
-          3. Arrival
-        </button>
-        <button type="button" onclick="pilihTabArea('AIRSIDE')" id="tab_AIRSIDE"
-          class="tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
-          4. AIRSIDE
-        </button>
-      </nav>
-
-      <!-- Kartu 2: Daftar Checklist Fasilitas -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h2 id="judulDaftarFasilitas" class="text-base font-bold text-slate-700 dark:text-slate-200">Daftar Fasilitas — Check In</h2>
-          <button type="button" onclick="centangSemua()" 
-            class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline py-1 px-2">
-            ✓ Tandai Semua Normal
-          </button>
-        </div>
-
-        <!-- Kontainer Item Fasilitas (Di-render otomatis sesuai tab area aktif) -->
-        <div id="fasilitasContainer" class="space-y-3"></div>
-      </section>
-
-      <!-- Kartu 3: Keterangan Keseluruhan -->
-      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
-        <label for="keterangan" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">
-          Keterangan Area
-        </label>
-        <textarea id="keterangan" name="keterangan" rows="3" required
-          class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 p-3.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
-        >Semua fasilitas di area tersedia dalam keadaan normal</textarea>
-      </section>
-
-      <!-- Tombol Submit -->
-      <div class="pt-2">
-        <button type="submit" id="submitBtn"
-          class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-teal-600/20 transition-all flex items-center justify-center gap-2 text-base">
-          <span>Simpan Laporan ke Spreadsheet</span>
-        </button>
-      </div>
-
-    </form>
-  </main>
-
-  <!-- Modal Tambah / Rename Sheet -->
-  <div id="sheetModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 w-full max-w-md p-6 transition-all">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="modalSheetTitle" class="text-base font-bold text-slate-800 dark:text-slate-100">Tambah Sheet Baru</h3>
-        <button type="button" onclick="tutupModalSheet()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold px-2 py-1">✕</button>
-      </div>
-
-      <div class="space-y-4">
-        <div id="oldSheetInfo" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-xs">
-          <span class="text-slate-500 dark:text-slate-400">Nama Sheet Saat Ini:</span>
-          <p id="oldSheetNameText" class="font-bold text-slate-800 dark:text-slate-100 mt-0.5"></p>
-        </div>
-
-        <div>
-          <label for="inputNamaSheet" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-            Nama Sheet Baru
-          </label>
-          <input type="text" id="inputNamaSheet" placeholder="Contoh: Dinas PS, 13 September 2026"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-        </div>
-
-        <div id="modalShiftWrapper">
-          <label for="modalShiftSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-            Format Jam Sibuk Sheet
-          </label>
-          <select id="modalShiftSelect"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-            <option value="PAGI" selected>Dinas Pagi/Siang (Sesuai Jadwal Per Area)</option>
-            <option value="MALAM">Dinas Malam (Semua Area: 21:00 WIB)</option>
-          </select>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="tutupModalSheet()"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">
-            Batal
-          </button>
-          <button type="button" id="btnSimpanSheet" onclick="eksekusiAksiSheet()"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 shadow-sm">
-            Simpan
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Overlay Loading saat Mengirim Data -->
-  <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4 text-white">
-    <div class="loader ease-linear rounded-full border-4 border-t-4 border-slate-200 h-12 w-12 mb-4"></div>
-    <p id="loadingTitle" class="font-bold text-base">Mengirim Data & Mengompresi Foto...</p>
-    <p id="loadingSubtitle" class="text-xs text-slate-300 mt-1 text-center">Mohon tunggu sebentar, sedang memperbarui Google Sheets.</p>
-  </div>
-
-  <script>
-    // Daftar fasilitas terpisah per Area
-    const FASILITAS_PER_AREA = {
-      "Check In": [
-        { id: "toilet_is01", label: "Toilet Pria/Wanita/Difabel/Nusery IS01", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIS01" },
-        { id: "toilet_is02", label: "Toilet Pria/Wanita/Difabel/Nusery IS02", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIS02" },
-        { id: "musholla", label: "Musholla", sheetText: "Musholla" },
-        { id: "trolley", label: "Trolley Bagasi", sheetText: "Trolley Bagasi" },
-        { id: "counter", label: "Counter & Sistem Check In", sheetText: "Counter & Sistem Check In" },
-        { id: "self_checkin", label: "Self Check In", sheetText: "Self Check In" },
-        { id: "autogate", label: "Autogate Imigrasi", sheetText: "Autogate Imigrasi" },
-        { id: "charging", label: "Charging Station", sheetText: "Charging Station" }
-      ],
-      "Boarding Lounge": [
-        { id: "bl_im01", label: "Toilet Pria/Wanita/Difabel/Nusery IM01", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIM01" },
-        { id: "bl_if02", label: "Toilet Pria/Wanita/Difabel/Nusery IF02", sheetText: "Toilet Pria/Wanita/Difabel/Nusery\nIF02", defaultStatus: "CLOSE" },
-        { id: "bl_if03", label: "Toilet Pria/Wanita/Difabel/Nusery IF03", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF03" },
-        { id: "bl_if04", label: "Toilet Pria/Wanita/Difabel/Nusery IF04", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF04" },
-        { id: "bl_if05", label: "Toilet Pria/Wanita/Difabel/Nusery IF05", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF05", defaultStatus: "CLOSE" },
-        { id: "bl_if06", label: "Toilet Pria/Wanita/Difabel/Nusery IF06", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF06" },
-        { id: "bl_if07", label: "Toilet Pria/Wanita/Difabel/Nusery IF07", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF07" },
-        { id: "bl_if08", label: "Toilet Pria/Wanita/Difabel/Nusery IF08", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF08" },
-        { id: "bl_if09_10", label: "Toilet Pria/Wanita/Difabel/Nusery IF09 / IF10", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIF09 / IF10" },
-        { id: "bl_musholla", label: "Musholla", sheetText: "Musholla" },
-        { id: "bl_trolley_cabin", label: "Trolley Cabin", sheetText: "Trolley Cabin" },
-        { id: "bl_charging", label: "Charghing Station", sheetText: "Charghing Station" },
-        { id: "bl_drinking_water", label: "Drinking Water", sheetText: "Drinking Water" },
-        { id: "bl_smoking_area", label: "Smoking Area", sheetText: "Smoking Area" },
-        { id: "bl_kursi_bl", label: "Kursi BL gate 7-8", sheetText: "Kursi BL gate 7-8" },
-        { id: "bl_coworking", label: "Coworking Space", sheetText: "Coworking Space" },
-        { id: "bl_rest_area", label: "Rest Area", sheetText: "Rest Area" },
-        { id: "bl_tv_hiburan", label: "TV Hiburan", sheetText: "TV Hiburan" }
-      ],
-      "Arrival": [
-        { id: "ig01", label: "Toilet Pria/Wanita/Difabel/Nusery IG01", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG01" },
-        { id: "ig02", label: "Toilet Pria/Wanita/Difabel/Nusery IG02", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG02" },
-        { id: "ig03", label: "Toilet Pria/Wanita/Difabel/Nusery IG03", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG03" },
-        { id: "ig04", label: "Toilet Pria/Wanita/Difabel/Nusery IG04", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG04" },
-        { id: "ig05", label: "Toilet Pria/Wanita/Difabel/Nusery IG05", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG05" },
-        { id: "ig06", label: "Toilet Pria/Wanita/Difabel/Nusery IG06", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG06" },
-        { id: "ig07", label: "Toilet Pria/Wanita/Difabel/Nusery IG07", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG07" },
-        { id: "ig08", label: "Toilet Pria/Wanita/Difabel/Nusery IG08", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG08" },
-        { id: "ig09", label: "Toilet Pria/Wanita/Difabel/Nusery IG09", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG09" },
-        { id: "ig011", label: "Toilet Pria/Wanita/Difabel/Nusery IG011", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG011" },
-        { id: "ig012", label: "Toilet Pria/Wanita/Difabel/Nusery IG012", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG012" },
-        { id: "ig013", label: "Toilet Pria/Wanita/Difabel/Nusery IG013", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG013" },
-        { id: "ig014", label: "Toilet Pria/Wanita/Difabel/Nusery IG014", sheetText: "Toilet Pria/Wanita/Difabel/\nNusery\nIG014" },
-        { id: "arr_musholla", label: "Musholla", sheetText: "Musholla" },
-        { id: "arr_trolley_bagasi", label: "Trolley Bagasi", sheetText: "Trolley Bagasi" },
-        { id: "arr_trolley_cabin", label: "Trolley Cabin", sheetText: "Trolley Cabin" },
-        { id: "arr_charging", label: "Charging Station", sheetText: "Charging Station" },
-        { id: "arr_autogate", label: "Autogate Imigrasi", sheetText: "Autogate Imigrasi" },
-        { id: "arr_drinking_water", label: "Drinking Water", sheetText: "Drinking Water" },
-        { id: "arr_smoking_area", label: "Smoking Area", sheetText: "Smoking Area" }
-      ],
-      "AIRSIDE": [
-        { id: "makeup_breakdown", label: "Make up / Break down", sheetText: "Make up / Break down" },
-        { id: "toilet_ig24", label: "Toilet IG24", sheetText: "Toilet IG24" },
-        { id: "ig15p", label: "IG15P", sheetText: "IG15P" },
-        { id: "ig15w", label: "IG15W", sheetText: "IG15W" },
-        { id: "ig16p", label: "IG16P", sheetText: "IG16P" },
-        { id: "ig16w", label: "IG16W", sheetText: "IG16W" },
-        { id: "ig17p", label: "IG17P", sheetText: "IG17P" },
-        { id: "ig17w", label: "IG17W", sheetText: "IG17W" },
-        { id: "ig18p", label: "IG18P", sheetText: "IG18P" },
-        { id: "ig19p", label: "IG19P", sheetText: "IG19P" },
-        { id: "ig20p", label: "IG20P", sheetText: "IG20P" },
-        { id: "ig20w", label: "IG20W", sheetText: "IG20W" },
-        { id: "ig21p", label: "IG21P", sheetText: "IG21P" },
-        { id: "ig21w", label: "IG21W", sheetText: "IG21W" },
-        { id: "ig22p", label: "IG22P", sheetText: "IG22P" },
-        { id: "ig22w", label: "IG22W", sheetText: "IG22W" }
-      ]
-    };
-
-    let areaAktif = "Check In";
-
-    const JADWAL_JAM_PER_AREA = {
-      "Check In": ["09:00 WIB", "14:00 WIB"],
-      "Boarding Lounge": ["09:00 WIB", "14:00 WIB"],
-      "Arrival": ["09:00 WIB", "13:00 WIB"],
-      "AIRSIDE": ["17:00 WIB"]
-    };
-
-    function getDaftarFasilitasAktif() {
-      return FASILITAS_PER_AREA[areaAktif] || FASILITAS_PER_AREA["Check In"];
-    }
-
-    // Memperbarui pilihan dropdown Jam Sibuk sesuai Area & Shift Dinas aktif
-    function perbaruiOpsiJamSibuk() {
-      const shift = document.getElementById("shiftDinas").value;
-      const jamSelect = document.getElementById("jamSibuk");
-      const daftarJam = shift === "MALAM"
-        ? ["21:00 WIB"]
-        : (JADWAL_JAM_PER_AREA[areaAktif] || ["09:00 WIB"]);
-
-      jamSelect.innerHTML = "";
-      daftarJam.forEach((jam, idx) => {
-        const opt = document.createElement("option");
-        opt.value = jam;
-        opt.textContent = shift === "MALAM" ? `${jam} (Shift Malam)` : jam;
-        if (idx === 0) opt.selected = true;
-        jamSelect.appendChild(opt);
-      });
-    }
-
-    // Menyesuaikan pilihan Jam Sibuk saat Shift Dinas diubah (Pagi/Siang vs Malam)
-    function ubahShiftDinas() {
-      perbaruiOpsiJamSibuk();
-    }
-
-    // Berpindah antar tab area (Check In, Boarding Lounge, Arrival, AIRSIDE)
-    function pilihTabArea(namaArea) {
-      areaAktif = namaArea;
-      document.getElementById("area").value = namaArea;
-      document.getElementById("judulDaftarFasilitas").textContent = `Daftar Fasilitas — ${namaArea}`;
-
-      // Perbarui gaya tombol tab aktif
-      document.querySelectorAll(".tab-area").forEach(btn => {
-        btn.className = "tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700";
-      });
-      const activeBtn = document.getElementById(`tab_${namaArea}`);
-      if (activeBtn) {
-        activeBtn.className = "tab-area py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-teal-600 text-white shadow-sm";
-      }
-
-      // Sesuaikan dropdown jam sibuk dengan aturan area & shift aktif
-      perbaruiOpsiJamSibuk();
-      renderFasilitas();
-    }
-
-    // Menyimpan data foto yang sudah dikompresi dalam format Base64 per fasilitas
-    const evidenceStorage = {};
-    let modeModalSheet = "tambah"; // 'tambah' atau 'rename'
-
-    // Inisialisasi halaman saat dimuat
-    document.addEventListener("DOMContentLoaded", () => {
-      // Set default tanggal ke hari ini
-      const today = new Date().toISOString().split('T')[0];
-      document.getElementById("tanggal").value = today;
-
-      pilihTabArea("Check In");
-      muatDaftarSheet();
-    });
-
-    // Memuat daftar sheet yang ada di Google Spreadsheet ke dropdown
-    function muatDaftarSheet(selectedSheetName = null) {
-      const selectEl = document.getElementById("pilihSheet");
-      
-      if (typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler((sheetNames) => {
-            const currentVal = selectedSheetName || selectEl.value;
-            selectEl.innerHTML = `<option value="AUTO">Otomatis (Sesuai Tanggal Dinas)</option>`;
-            
-            sheetNames.forEach(name => {
-              const opt = document.createElement("option");
-              opt.value = name;
-              opt.textContent = name;
-              selectEl.appendChild(opt);
-            });
-
-            if (currentVal && (currentVal === "AUTO" || sheetNames.includes(currentVal))) {
-              selectEl.value = currentVal;
-            }
-          })
-          .withFailureHandler((err) => {
-            console.error("Gagal memuat daftar sheet:", err);
-          })
-          .getDaftarSheet();
-      } else {
-        // Data contoh untuk pratinjau lokal
-        if (selectEl.options.length <= 1) {
-          const dummyOpt = document.createElement("option");
-          dummyOpt.value = "Dinas PS, 12 September 2026";
-          dummyOpt.textContent = "Dinas PS, 12 September 2026";
-          selectEl.appendChild(dummyOpt);
-        }
-      }
-    }
-
-    // Membuka modal tambah atau rename sheet
-    function bukaModalSheet(mode) {
-      modeModalSheet = mode;
-      const modal = document.getElementById("sheetModal");
-      const title = document.getElementById("modalSheetTitle");
-      const oldInfo = document.getElementById("oldSheetInfo");
-      const oldText = document.getElementById("oldSheetNameText");
-      const shiftWrapper = document.getElementById("modalShiftWrapper");
-      const input = document.getElementById("inputNamaSheet");
-      const selectVal = document.getElementById("pilihSheet").value;
-
-      if (mode === "rename") {
-        if (selectVal === "AUTO") {
-          tampilkanPesan("error", "Pilih Sheet Terlebih Dahulu", "Silakan pilih nama sheet spesifik pada dropdown 'Target Sheet Tujuan' yang ingin diubah namanya.");
-          return;
-        }
-        title.textContent = "Ubah Nama (Rename) Sheet";
-        oldInfo.classList.remove("hidden");
-        shiftWrapper.classList.add("hidden");
-        oldText.textContent = selectVal;
-        input.value = selectVal;
-      } else {
-        title.textContent = "Tambah Sheet Baru";
-        oldInfo.classList.add("hidden");
-        shiftWrapper.classList.remove("hidden");
-        document.getElementById("modalShiftSelect").value = document.getElementById("shiftDinas").value;
-        // Isi saran nama otomatis berdasarkan tanggal yang dipilih
-        const rawDate = document.getElementById("tanggal").value;
-        input.value = rawDate ? `Dinas PS, ${formatTanggalIndo(rawDate)}` : "";
-      }
-
-      modal.classList.remove("hidden");
-      input.focus();
-    }
-
-    function tutupModalSheet() {
-      document.getElementById("sheetModal").classList.add("hidden");
-    }
-
-    // Menjalankan proses tambah atau rename sheet ke backend GAS
-    function eksekusiAksiSheet() {
-      const namaBaru = document.getElementById("inputNamaSheet").value.trim();
-      const namaLama = document.getElementById("pilihSheet").value;
-      const shiftModal = document.getElementById("modalShiftSelect").value;
-
-      if (!namaBaru) {
-        tampilkanPesan("error", "Nama Kosong", "Nama sheet tidak boleh kosong.");
+    // Buat sheet spreadsheet baru berdasarkan jam sibuk yang dicentang pada form
+    function buatSpreadsheetDariJamTerpilih() {
+      const daftarJamTerpilih = getDaftarJamTerpilih();
+      if (daftarJamTerpilih.length === 0) {
+        tampilkanPesan("error", "Jam Sibuk Belum Dipilih", "Centang minimal satu jam sibuk terlebih dahulu.");
         return;
       }
 
-      tutupModalSheet();
-      tampilkanLoading(
-        modeModalSheet === "tambah" ? "Membuat Sheet Baru..." : "Mengubah Nama Sheet...",
-        "Sedang menyinkronkan dengan Google Sheets."
-      );
+      const tglVal = document.getElementById("tanggal").value;
+      const targetSheet = document.getElementById("pilihSheet").value;
+      const shiftDinas = document.getElementById("shiftDinas").value;
+      const namaSheetBaru = (targetSheet && targetSheet !== "AUTO")
+        ? targetSheet
+        : `Dinas PS, ${formatTanggalIndo(tglVal)}`;
+
+      tampilkanLoading(`Membuat sheet "${namaSheetBaru}" sesuai jam terpilih...`);
 
       if (typeof google !== "undefined" && google.script && google.script.run) {
-        const handlerSukses = (res) => {
-          sembunyikanLoading();
-          tampilkanPesan("success", "Berhasil!", res.message);
-          muatDaftarSheet(res.sheetName);
-        };
-        const handlerGagal = (err) => {
-          sembunyikanLoading();
-          tampilkanPesan("error", "Gagal Memproses Sheet", err.message);
-        };
-
-        if (modeModalSheet === "tambah") {
-          google.script.run
-            .withSuccessHandler(handlerSukses)
-            .withFailureHandler(handlerGagal)
-            .tambahSheetBaru(namaBaru, shiftModal);
-        } else {
-          google.script.run
-            .withSuccessHandler(handlerSukses)
-            .withFailureHandler(handlerGagal)
-            .renameSheet(namaLama, namaBaru);
-        }
+        google.script.run
+          .withSuccessHandler((res) => {
+            sembunyikanLoading();
+            tampilkanPesan("success", "Spreadsheet Berhasil Dibuat!", res.message);
+            muatDaftarSheet(res.sheetName);
+          })
+          .withFailureHandler((err) => {
+            sembunyikanLoading();
+            tampilkanPesan("error", "Gagal Membuat Spreadsheet", err.message);
+          })
+          .tambahSheetBaru(namaSheetBaru, shiftDinas, daftarJamTerpilih);
+      } else if (getGasUrl()) {
+        panggilBackendAPI("POST", "tambahSheet", {
+          namaSheetBaru: namaSheetBaru,
+          shiftDinas: shiftDinas,
+          customJamList: daftarJamTerpilih
+        })
+          .then((res) => {
+            sembunyikanLoading();
+            tampilkanPesan("success", "Spreadsheet Berhasil Dibuat!", res.message);
+            muatDaftarSheet(res.data.sheetName);
+          })
+          .catch((err) => {
+            sembunyikanLoading();
+            tampilkanPesan("error", "Gagal Membuat Spreadsheet", err.message);
+          });
       } else {
-        // Simulasi lokal
         setTimeout(() => {
           sembunyikanLoading();
-          const selectEl = document.getElementById("pilihSheet");
-          if (modeModalSheet === "tambah") {
-            const opt = document.createElement("option");
-            opt.value = namaBaru;
-            opt.textContent = namaBaru;
-            selectEl.appendChild(opt);
-            selectEl.value = namaBaru;
-            tampilkanPesan("success", "Sheet Ditambahkan (Mode Pratinjau)", `Sheet "${namaBaru}" siap dipilih.`);
-          } else {
-            const selectedOpt = selectEl.options[selectEl.selectedIndex];
-            selectedOpt.value = namaBaru;
-            selectedOpt.textContent = namaBaru;
-            tampilkanPesan("success", "Sheet Diubah (Mode Pratinjau)", `Nama sheet diubah menjadi "${namaBaru}".`);
-          }
+          tampilkanPesan("info", "URL Apps Script Belum Diisi", "Tempelkan URL Web App Google Apps Script pada kotak koneksi di bagian atas halaman.");
         }, 400);
       }
     }
 
-    function tampilkanLoading(judul, subjudul) {
-      document.getElementById("loadingTitle").textContent = judul;
-      document.getElementById("loadingSubtitle").textContent = subjudul;
+    // Pengiriman form utama (Simpan Laporan & Foto Evidence)
+    document.getElementById("checklistForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const daftarJamTerpilih = getDaftarJamTerpilih();
+      if (daftarJamTerpilih.length === 0) {
+        tampilkanPesan("error", "Jam Sibuk Belum Dipilih", "Centang minimal satu jam sibuk sebelum menyimpan laporan.");
+        return;
+      }
+
+      const tglVal = document.getElementById("tanggal").value;
+      const payload = {
+        targetSheet: document.getElementById("pilihSheet").value,
+        tanggal: tglVal,
+        tanggalFormatted: formatTanggalIndo(tglVal),
+        shiftDinas: document.getElementById("shiftDinas").value,
+        jamSibukList: daftarJamTerpilih,
+        jamSibuk: daftarJamTerpilih[0],
+        area: areaAktif,
+        mergeEvidencePairs: areaAktif === "AIRSIDE" && document.getElementById("mergeEvidencePairs").checked,
+        keterangan: document.getElementById("keterangan").value.trim(),
+        items: stateFasilitas
+      };
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      tampilkanLoading(`Menyimpan data area ${areaAktif} ke Spreadsheet...`);
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((pesan) => {
+            sembunyikanLoading();
+            submitBtn.disabled = false;
+            tampilkanPesan("success", "Laporan Tersimpan!", pesan);
+            muatDaftarSheet();
+          })
+          .withFailureHandler((err) => {
+            sembunyikanLoading();
+            submitBtn.disabled = false;
+            tampilkanPesan("error", "Gagal Menyimpan Laporan", err.message);
+          })
+          .simpanDataDariForm(payload);
+      } else if (getGasUrl()) {
+        panggilBackendAPI("POST", "simpanData", { payload })
+          .then((res) => {
+            sembunyikanLoading();
+            submitBtn.disabled = false;
+            tampilkanPesan("success", "Laporan Tersimpan!", res.message);
+            muatDaftarSheet();
+          })
+          .catch((err) => {
+            sembunyikanLoading();
+            submitBtn.disabled = false;
+            tampilkanPesan("error", "Gagal Menyimpan Laporan", err.message);
+          });
+      } else {
+        setTimeout(() => {
+          sembunyikanLoading();
+          submitBtn.disabled = false;
+          console.log("Payload siap dikirim ke GAS:", payload);
+          tampilkanPesan(
+            "info",
+            "URL Apps Script Belum Diisi",
+            "Tempelkan URL Web App Google Apps Script pada kotak koneksi di bagian atas halaman agar GitHub Pages terhubung ke Spreadsheet."
+          );
+        }, 500);
+      }
+    });
+
+    // Helper UI (Loading, Alert, Format Tanggal)
+    function tampilkanLoading(teks) {
+      document.getElementById("loadingText").textContent = teks || "Memproses...";
       document.getElementById("loadingOverlay").classList.remove("hidden");
     }
 
@@ -1351,265 +977,47 @@
       document.getElementById("loadingOverlay").classList.add("hidden");
     }
 
-    function formatTanggalIndo(rawDate) {
-      const bulanIndo = [
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-      ];
-      if (!rawDate) return "";
-      const [tahun, bulan, hari] = rawDate.split("-");
-      return `${parseInt(hari, 10)} ${bulanIndo[parseInt(bulan, 10) - 1]} ${tahun}`;
-    }
+    function tampilkanPesan(tipe, judul, pesan) {
+      const box = document.getElementById("alertBox");
+      const icon = document.getElementById("alertIcon");
+      const titleEl = document.getElementById("alertTitle");
+      const msgEl = document.getElementById("alertMessage");
 
-    // Render kartu input untuk masing-masing fasilitas sesuai area yang dipilih
-    function renderFasilitas() {
-      const container = document.getElementById("fasilitasContainer");
-      const daftarAktif = getDaftarFasilitasAktif();
-      container.innerHTML = "";
+      box.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "text-emerald-900", "bg-red-50", "border-red-300", "text-red-900", "bg-sky-50", "border-sky-300", "text-sky-900");
 
-      daftarAktif.forEach((item, index) => {
-        const initStatus = item.defaultStatus || "✓";
-        const isClose = initStatus === "CLOSE";
-        const card = document.createElement("div");
-        card.id = `card_${item.id}`;
-        card.className = `bg-white dark:bg-slate-800 rounded-2xl shadow-sm border p-4 sm:p-5 transition-all ${
-          isClose ? "border-red-500 bg-red-50/60 dark:bg-red-950/30" : "border-slate-200 dark:border-slate-700"
-        }`;
-        
-        card.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <!-- Nama Fasilitas -->
-            <div class="flex-1">
-              <span class="inline-block text-[11px] font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/40 px-2 py-0.5 rounded-md mb-1">
-                #${index + 1}
-              </span>
-              <h3 class="font-semibold text-sm sm:text-base text-slate-800 dark:text-slate-100">
-                ${item.label}
-              </h3>
-            </div>
-
-            <!-- Kontrol Status (✓ / X / CLOSE) & Upload Foto -->
-            <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-700">
-              
-              <!-- Pilihan Status Checklist -->
-              <div class="flex rounded-xl bg-slate-100 dark:bg-slate-700 p-1">
-                <label class="cursor-pointer">
-                  <input type="radio" name="status_${item.id}" value="✓" ${initStatus === "✓" ? "checked" : ""} onchange="ubahStatusItem('${item.id}', '✓')" class="peer sr-only">
-                  <span class="block px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-300 peer-checked:bg-teal-600 peer-checked:text-white transition-all">
-                    ✓
-                  </span>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="status_${item.id}" value="X" ${initStatus === "X" ? "checked" : ""} onchange="ubahStatusItem('${item.id}', 'X')" class="peer sr-only">
-                  <span class="block px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-300 peer-checked:bg-amber-600 peer-checked:text-white transition-all">
-                    X
-                  </span>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="status_${item.id}" value="CLOSE" ${initStatus === "CLOSE" ? "checked" : ""} onchange="ubahStatusItem('${item.id}', 'CLOSE')" class="peer sr-only">
-                  <span class="block px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-300 peer-checked:bg-red-600 peer-checked:text-white transition-all">
-                    CLOSE
-                  </span>
-                </label>
-              </div>
-
-              <!-- Tombol Upload Evidence Foto -->
-              <div id="fotoWrapper_${item.id}" class="relative ${isClose ? "opacity-40 pointer-events-none" : ""}">
-                <input type="file" id="file_${item.id}" accept="image/*" capture="environment" class="hidden" 
-                  onchange="prosesGambar(event, '${item.id}')">
-                <label for="file_${item.id}" id="label_${item.id}"
-                  class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-600 transition-all">
-                  <span>📷</span>
-                  <span id="text_${item.id}">Foto</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Input Catatan Temuan Tambahan per Baris (Muncul di Kolom H) -->
-          <div class="mt-3">
-            <input type="text" id="catatan_${item.id}" placeholder="Catatan temuan khusus (opsional, misal: Handsoap error 1 unit)..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 outline-none">
-          </div>
-
-          <!-- Area Preview Foto (Muncul jika foto dipilih) -->
-          <div id="previewBox_${item.id}" class="hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <img id="img_${item.id}" src="" alt="Preview Evidence" class="w-16 h-16 object-cover rounded-xl border border-slate-300 dark:border-slate-600">
-              <div>
-                <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Foto siap diunggah</p>
-                <p class="text-[11px] text-slate-400">Otomatis disesuaikan ke sel spreadsheet</p>
-              </div>
-            </div>
-            <button type="button" onclick="hapusGambar('${item.id}')" 
-              class="text-xs font-semibold text-rose-500 hover:text-rose-600 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40">
-              Hapus
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    // Menyesuaikan tampilan kartu saat status CLOSE dipilih (highlight merah & sembunyikan foto)
-    function ubahStatusItem(id, status) {
-      const card = document.getElementById(`card_${id}`);
-      const fotoWrapper = document.getElementById(`fotoWrapper_${id}`);
-      if (status === "CLOSE") {
-        card.classList.add("border-red-500", "bg-red-50/60", "dark:bg-red-950/30");
-        fotoWrapper.classList.add("opacity-40", "pointer-events-none");
-        hapusGambar(id);
-      } else {
-        card.classList.remove("border-red-500", "bg-red-50/60", "dark:bg-red-950/30");
-        fotoWrapper.classList.remove("opacity-40", "pointer-events-none");
-      }
-    }
-
-    // Set semua radio button ke centang (✓)
-    function centangSemua() {
-      getDaftarFasilitasAktif().forEach(item => {
-        const radioCheck = document.querySelector(`input[name="status_${item.id}"][value="✓"]`);
-        if (radioCheck) {
-          radioCheck.checked = true;
-          ubahStatusItem(item.id, "✓");
-        }
-      });
-      tampilkanPesan("info", "Semua Diperbarui", "Seluruh fasilitas ditandai normal (✓).");
-    }
-
-    // Mengompresi gambar di sisi klien agar cepat dikirim ke Google Apps Script
-    function prosesGambar(event, id) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 400; // Ukuran optimal untuk sel spreadsheet
-          const scaleSize = MAX_WIDTH / img.width;
-          canvas.width = MAX_WIDTH;
-          canvas.height = img.height * scaleSize;
-
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          // Kompres ke JPEG kualitas 75%
-          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
-          evidenceStorage[id] = compressedDataUrl;
-
-          // Tampilkan preview
-          document.getElementById(`img_${id}`).src = compressedDataUrl;
-          document.getElementById(`previewBox_${id}`).classList.remove("hidden");
-          document.getElementById(`text_${id}`).textContent = "Ganti";
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // Menghapus gambar yang sudah dipilih
-    function hapusGambar(id) {
-      delete evidenceStorage[id];
-      document.getElementById(`file_${id}`).value = "";
-      document.getElementById(`previewBox_${id}`).classList.add("hidden");
-      document.getElementById(`text_${id}`).textContent = "Foto";
-    }
-
-    // Menampilkan kotak notifikasi kustom (pengganti alert)
-    function tampilkanPesan(tipe, judul, teks) {
-      const box = document.getElementById("messageBox");
-      const icon = document.getElementById("messageIcon");
-      const titleEl = document.getElementById("messageTitle");
-      const textEl = document.getElementById("messageText");
-
-      box.className = "mb-6 p-4 rounded-xl border shadow-sm transition-all duration-300";
       if (tipe === "success") {
-        box.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-800", "dark:bg-emerald-950/60", "dark:border-emerald-800", "dark:text-emerald-200");
+        box.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-900");
         icon.textContent = "✅";
       } else if (tipe === "error") {
-        box.classList.add("bg-rose-50", "border-rose-200", "text-rose-800", "dark:bg-rose-950/60", "dark:border-rose-800", "dark:text-rose-200");
+        box.classList.add("bg-red-50", "border-red-300", "text-red-900");
         icon.textContent = "⚠️";
       } else {
-        box.classList.add("bg-teal-50", "border-teal-200", "text-teal-800", "dark:bg-teal-950/60", "dark:border-teal-800", "dark:text-teal-200");
+        box.classList.add("bg-sky-50", "border-sky-300", "text-sky-900");
         icon.textContent = "ℹ️";
       }
 
       titleEl.textContent = judul;
-      textEl.textContent = teks;
-      box.classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      msgEl.textContent = pesan;
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function tutupPesan() {
-      document.getElementById("messageBox").classList.add("hidden");
+    function tutupAlert() {
+      document.getElementById("alertBox").classList.add("hidden");
     }
 
-    // Menangani pengiriman form
-    document.getElementById("checklistForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-      tutupPesan();
-
-      // Format tanggal menjadi bahasa Indonesia (contoh: 12 September 2026)
-      const rawDate = document.getElementById("tanggal").value;
-      const formattedDate = formatTanggalIndo(rawDate);
-      const targetSheet = document.getElementById("pilihSheet").value;
-
-      // Susun payload data untuk dikirim ke Google Apps Script
-      const payload = {
-        targetSheet: targetSheet,
-        tanggalFormatted: formattedDate,
-        shiftDinas: document.getElementById("shiftDinas").value,
-        area: areaAktif,
-        jamSibuk: document.getElementById("jamSibuk").value,
-        keterangan: document.getElementById("keterangan").value,
-        mergeEvidencePairs: areaAktif === "AIRSIDE",
-        items: getDaftarFasilitasAktif().map(item => {
-          const status = document.querySelector(`input[name="status_${item.id}"]:checked`).value;
-          const catatan = document.getElementById(`catatan_${item.id}`).value.trim();
-          return {
-            fasilitas: item.sheetText,
-            status: status,
-            catatan: catatan || null,
-            evidenceBase64: status === "CLOSE" ? null : (evidenceStorage[item.id] || null)
-          };
-        })
-      };
-
-      // Tampilkan loading overlay
-      tampilkanLoading("Mengirim Data & Mengompresi Foto...", "Mohon tunggu sebentar, sedang memperbarui Google Sheets.");
-      document.getElementById("submitBtn").disabled = true;
-
-      // Cek apakah berjalan di dalam Google Apps Script Web App
-      if (typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler((res) => {
-            sembunyikanLoading();
-            document.getElementById("submitBtn").disabled = false;
-            tampilkanPesan("success", "Berhasil Disimpan!", res || "Data dan foto evidence telah masuk ke Google Sheets.");
-            muatDaftarSheet();
-          })
-          .withFailureHandler((err) => {
-            sembunyikanLoading();
-            document.getElementById("submitBtn").disabled = false;
-            tampilkanPesan("error", "Gagal Menyimpan", err.message || "Terjadi kesalahan saat menyimpan ke spreadsheet.");
-          })
-          .simpanDataDariForm(payload);
-      } else {
-        // Simulasi jika file HTML dibuka langsung di browser lokal (bukan via Web App GAS)
-        setTimeout(() => {
-          sembunyikanLoading();
-          document.getElementById("submitBtn").disabled = false;
-          console.log("Payload siap dikirim ke GAS:", payload);
-          tampilkanPesan(
-            "info", 
-            "Mode Pratinjau Lokal", 
-            "Form berfungsi dengan baik! Deploy kode.gs dan index.html sebagai Web App di Google Apps Script agar data langsung tersimpan ke Sheets."
-          );
-        }, 800);
-      }
-    });
+    function formatTanggalIndo(isoDateStr) {
+      if (!isoDateStr) return "";
+      const bulan = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      const parts = isoDateStr.split("-");
+      if (parts.length !== 3) return isoDateStr;
+      const tahun = parts[0];
+      const namaBulan = bulan[parseInt(parts[1], 10) - 1] || parts[1];
+      const hari = parseInt(parts[2], 10);
+      return `${hari} ${namaBulan} ${tahun}`;
+    }
   </script>
 </body>
 </html>
