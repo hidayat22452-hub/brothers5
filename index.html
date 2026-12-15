@@ -223,9 +223,9 @@
             <label for="shiftDinas" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Shift Dinas
             </label>
-            <select id="shiftDinas" onchange="renderOpsiJamSibuk(true)"
+            <select id="shiftDinas" onchange="handlePerubahanShift()"
               class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-              <option value="PAGI">Dinas Pagi / Siang</option>
+              <option value="PAGI">Dinas PS (Pagi / Siang)</option>
               <option value="MALAM">Dinas Malam (21:00 WIB)</option>
             </select>
           </div>
@@ -363,9 +363,9 @@
           <label for="selectShiftModal" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
             Jadwal Shift Template
           </label>
-          <select id="selectShiftModal"
+          <select id="selectShiftModal" onchange="perbaruiNamaModalTambah()"
             class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-            <option value="PAGI">Dinas Pagi / Siang (Atau Jam Tercentang)</option>
+            <option value="PAGI">Dinas PS (Pagi / Siang)</option>
             <option value="MALAM">Dinas Malam (21:00 WIB)</option>
           </select>
         </div>
@@ -601,11 +601,23 @@
       pilihTabArea("Check In");
     });
 
+    function getNamaSheetOtomatis(tglVal, shiftVal) {
+      const tglStr = formatTanggalIndo(tglVal);
+      const prefixShift = shiftVal === "MALAM" ? "Dinas Malam" : "Dinas PS";
+      return `${prefixShift}, ${tglStr}`;
+    }
+
+    function handlePerubahanShift() {
+      perbaruiLabelAutoSheet();
+      renderOpsiJamSibuk(true);
+    }
+
     function perbaruiLabelAutoSheet() {
       const tglVal = document.getElementById("tanggal").value;
+      const shiftVal = document.getElementById("shiftDinas").value;
       const autoOpt = document.querySelector('#pilihSheet option[value="AUTO"]');
       if (autoOpt) {
-        autoOpt.textContent = `Otomatis (${formatTanggalIndo(tglVal)})`;
+        autoOpt.textContent = `Otomatis (${getNamaSheetOtomatis(tglVal, shiftVal)})`;
       }
     }
 
@@ -615,23 +627,29 @@
     function muatDaftarSheet(sheetToSelect = null) {
       const select = document.getElementById("pilihSheet");
       const tglVal = document.getElementById("tanggal").value;
-      const labelAuto = `Otomatis (${formatTanggalIndo(tglVal)})`;
+      const shiftVal = document.getElementById("shiftDinas").value;
+      const labelAuto = `Otomatis (${getNamaSheetOtomatis(tglVal, shiftVal)})`;
 
       const renderOpsi = (listSheets) => {
         const prevVal = sheetToSelect || select.value;
         select.innerHTML = `<option value="AUTO">${labelAuto}</option>`;
 
-        if (Array.isArray(listSheets)) {
+        if (Array.isArray(listSheets) && listSheets.length > 0) {
           listSheets.forEach((nama) => {
             const opt = document.createElement("option");
             opt.value = nama;
             opt.textContent = nama;
             select.appendChild(opt);
           });
-        }
 
-        if (prevVal && select.querySelector(`option[value="${prevVal}"]`)) {
-          select.value = prevVal;
+          if (sheetToSelect && select.querySelector(`option[value="${sheetToSelect}"]`)) {
+            select.value = sheetToSelect;
+          } else if (prevVal && prevVal !== "AUTO" && select.querySelector(`option[value="${prevVal}"]`)) {
+            select.value = prevVal;
+          } else {
+            // Otomatis memilih sheet terbaru yang berada di posisi paling depan
+            select.value = listSheets[0];
+          }
         }
       };
 
@@ -654,12 +672,21 @@
     function bukaModalTambahSheet() {
       modeModalSheet = "TAMBAH";
       const tglVal = document.getElementById("tanggal").value;
+      const shiftVal = document.getElementById("shiftDinas").value;
       document.getElementById("modalSheetTitle").textContent = "Tambah Sheet Baru";
       document.getElementById("infoSheetLamaBox").classList.add("hidden");
       document.getElementById("opsiShiftModalBox").classList.remove("hidden");
-      document.getElementById("selectShiftModal").value = document.getElementById("shiftDinas").value;
-      document.getElementById("inputNamaSheet").value = `${formatTanggalIndo(tglVal)}`;
+      document.getElementById("selectShiftModal").value = shiftVal;
+      document.getElementById("inputNamaSheet").value = getNamaSheetOtomatis(tglVal, shiftVal);
       document.getElementById("modalSheet").classList.remove("hidden");
+    }
+
+    function perbaruiNamaModalTambah() {
+      if (modeModalSheet === "TAMBAH") {
+        const tglVal = document.getElementById("tanggal").value;
+        const shiftModal = document.getElementById("selectShiftModal").value;
+        document.getElementById("inputNamaSheet").value = getNamaSheetOtomatis(tglVal, shiftModal);
+      }
     }
 
     function bukaModalRenameSheet() {
@@ -823,7 +850,7 @@
       const tglVal = document.getElementById("tanggal").value;
       const shiftVal = document.getElementById("shiftDinas").value;
       const namaSheetTarget = selectSheet.value === "AUTO"
-        ? `${formatTanggalIndo(tglVal)}`
+        ? getNamaSheetOtomatis(tglVal, shiftVal)
         : `${selectSheet.value} (${jamList.join(", ")})`;
 
       tampilkanLoading(`Membuat spreadsheet "${namaSheetTarget}" dengan jam ${jamList.join(", ")}...`);
@@ -1077,7 +1104,7 @@
         sembunyikanLoading();
         tampilkanPesan("success", "Laporan Tersimpan", pesan);
         if (targetSheet === "AUTO") {
-          muatDaftarSheet(`${formatTanggalIndo(tglVal)}`);
+          muatDaftarSheet(getNamaSheetOtomatis(tglVal, shiftDinas));
         }
       };
 
@@ -1156,7 +1183,8 @@
         sideSelect.value = mainSelect.value;
       } else if (sideSelect.options.length === 0) {
         const tglVal = document.getElementById("tanggal").value;
-        const namaAuto = `${formatTanggalIndo(tglVal)}`;
+        const shiftVal = document.getElementById("shiftDinas").value;
+        const namaAuto = getNamaSheetOtomatis(tglVal, shiftVal);
         const optAuto = document.createElement("option");
         optAuto.value = namaAuto;
         optAuto.textContent = namaAuto;
