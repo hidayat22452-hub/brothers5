@@ -355,7 +355,7 @@
           <label for="inputNamaSheet" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
             Nama Sheet
           </label>
-          <input type="text" id="inputNamaSheet" placeholder="Contoh: 13 September 2026"
+          <input type="text" id="inputNamaSheet" placeholder="Contoh: Dinas PS, Rabu 16 Desember 2026"
             class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
         </div>
 
@@ -390,9 +390,30 @@
     <p id="loadingText" class="text-sm font-semibold">Memproses data ke Spreadsheet...</p>
   </div>
 
+  <!-- Modal Lightbox Preview Foto Evidence Sidebar -->
+  <div id="modalPreviewFoto" onclick="tutupPreviewFotoSidebar()"
+    class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()"
+      class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-w-lg w-full overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+        <div>
+          <h4 id="previewFotoJudul" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">Preview Foto Evidence</h4>
+          <p id="previewFotoSub" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button type="button" onclick="tutupPreviewFotoSidebar()"
+          class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+      <div class="p-3 bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
+        <img id="previewFotoImg" src="" alt="Foto Evidence" class="max-h-[70vh] w-auto rounded-xl object-contain shadow-md">
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT (UNTUK HOSTING GITHUB PAGES)
+    // KONFIGURASI KONEKSI DATABASE APPS SCRIPT (UNTUK GITHUB PAGES / EXTERNAL)
     // =========================================================================
     const DEFAULT_GAS_WEB_APP_URL = "";
 
@@ -588,8 +609,8 @@
       const tanggalInput = document.getElementById("tanggal");
       tanggalInput.value = `${yyyy}-${mm}-${dd}`;
 
-      tanggalInput.addEventListener("change", perbaruiLabelAutoSheet);
-      perbaruiLabelAutoSheet();
+      tanggalInput.addEventListener("change", () => perbaruiLabelAutoSheet(true));
+      perbaruiLabelAutoSheet(true);
 
       // Cek apakah dijalankan di luar iframe Google Apps Script (misal GitHub Pages)
       if (typeof google === "undefined" || !google.script || !google.script.run) {
@@ -608,16 +629,23 @@
     }
 
     function handlePerubahanShift() {
-      perbaruiLabelAutoSheet();
+      perbaruiLabelAutoSheet(true);
       renderOpsiJamSibuk(true);
     }
 
-    function perbaruiLabelAutoSheet() {
+    function perbaruiLabelAutoSheet(resetKeAuto = false) {
+      const select = document.getElementById("pilihSheet");
       const tglVal = document.getElementById("tanggal").value;
       const shiftVal = document.getElementById("shiftDinas").value;
+      const namaOtomatis = getNamaSheetOtomatis(tglVal, shiftVal);
       const autoOpt = document.querySelector('#pilihSheet option[value="AUTO"]');
+
       if (autoOpt) {
-        autoOpt.textContent = `Otomatis (${getNamaSheetOtomatis(tglVal, shiftVal)})`;
+        autoOpt.textContent = `Otomatis (${namaOtomatis})`;
+      }
+
+      if (resetKeAuto && select) {
+        select.value = "AUTO";
       }
     }
 
@@ -631,7 +659,6 @@
       const labelAuto = `Otomatis (${getNamaSheetOtomatis(tglVal, shiftVal)})`;
 
       const renderOpsi = (listSheets) => {
-        const prevVal = sheetToSelect || select.value;
         select.innerHTML = `<option value="AUTO">${labelAuto}</option>`;
 
         if (Array.isArray(listSheets) && listSheets.length > 0) {
@@ -644,11 +671,8 @@
 
           if (sheetToSelect && select.querySelector(`option[value="${sheetToSelect}"]`)) {
             select.value = sheetToSelect;
-          } else if (prevVal && prevVal !== "AUTO" && select.querySelector(`option[value="${prevVal}"]`)) {
-            select.value = prevVal;
           } else {
-            // Otomatis memilih sheet terbaru yang berada di posisi paling depan
-            select.value = listSheets[0];
+            select.value = "AUTO";
           }
         }
       };
@@ -889,7 +913,6 @@
       areaAktif = namaArea;
       const info = DATA_FASILITAS[namaArea];
 
-      // Update style tombol tab aktif
       document.querySelectorAll(".tab-area-btn").forEach((btn) => {
         if (btn.dataset.area === namaArea) {
           btn.className = "tab-area-btn py-2.5 px-3 rounded-xl text-xs font-bold border border-teal-600 bg-teal-600 text-white shadow-sm transition-all text-center";
@@ -1024,9 +1047,9 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          // Kompresi ukuran foto agar cepat diunggah dan ringan di dalam sel Spreadsheet
+          // Kompresi ukuran foto agar ringan & tersimpan rapi di sel Spreadsheet maupun Sidebar
           const canvas = document.createElement("canvas");
-          const MAX_SIZE = 480;
+          const MAX_SIZE = 400;
           let width = img.width;
           let height = img.height;
 
@@ -1047,7 +1070,7 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
 
-          const compressedBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          const compressedBase64 = canvas.toDataURL("image/jpeg", 0.68);
           stateInput[areaAktif][index].evidenceBase64 = compressedBase64;
           renderFasilitas();
         };
@@ -1160,7 +1183,7 @@
     }
 
     // =========================================================================
-    // SIDEBAR KHUSUS TAMPILAN DATA TERISI
+    // SIDEBAR KHUSUS TAMPILAN DATA TERISI + THUMBNAIL FOTO EVIDENCE
     // =========================================================================
     function bukaSidebarData() {
       const backdrop = document.getElementById("sidebarBackdrop");
@@ -1168,7 +1191,6 @@
       const mainSelect = document.getElementById("pilihSheet");
       const sideSelect = document.getElementById("sidebarSelectSheet");
 
-      // Sinkronkan opsi sheet ke dropdown sidebar
       sideSelect.innerHTML = "";
       Array.from(mainSelect.options).forEach((opt) => {
         if (opt.value !== "AUTO") {
@@ -1316,25 +1338,40 @@
         }`;
 
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-bold text-[10px] text-slate-600 dark:text-slate-300">
-                ${row.area}
-              </span>
-              <span class="px-2 py-0.5 rounded bg-cyan-50 dark:bg-cyan-900/40 font-semibold text-[10px] text-cyan-700 dark:text-cyan-300">
-                🕒 ${row.jamSibuk}
-              </span>
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-bold text-[10px] text-slate-600 dark:text-slate-300">
+                    ${row.area}
+                  </span>
+                  <span class="px-2 py-0.5 rounded bg-cyan-50 dark:bg-cyan-900/40 font-semibold text-[10px] text-cyan-700 dark:text-cyan-300">
+                    🕒 ${row.jamSibuk}
+                  </span>
+                </div>
+                ${badgeStatus}
+              </div>
+
+              <div class="font-bold text-slate-800 dark:text-slate-100 text-xs mb-1.5">
+                ${namaFasilitas}
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-700/70">
+                ${badgeEvidence}
+                <span class="text-[10px] text-slate-400">Baris #${row.baris}</span>
+              </div>
             </div>
-            ${badgeStatus}
-          </div>
 
-          <div class="font-bold text-slate-800 dark:text-slate-100 text-xs mb-1.5">
-            ${namaFasilitas}
-          </div>
-
-          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-700/70">
-            ${badgeEvidence}
-            <span class="text-[10px] text-slate-400">Baris #${row.baris}</span>
+            ${row.evidenceUrl ? `
+              <button type="button"
+                onclick="bukaPreviewFotoSidebar('${row.evidenceUrl.replace(/'/g, "\\'")}', '${namaFasilitas.replace(/'/g, "\\'")}', '${row.area} • ${row.jamSibuk}')"
+                title="Klik untuk memperbesar foto"
+                class="shrink-0 group relative w-16 h-16 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 shadow-xs bg-slate-100 dark:bg-slate-900">
+                <img src="${row.evidenceUrl}" alt="Evidence ${namaFasilitas}"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                <span class="absolute bottom-0.5 right-0.5 bg-slate-900/70 text-white text-[9px] px-1 rounded">🔍</span>
+              </button>
+            ` : ""}
           </div>
 
           ${row.catatan ? `
@@ -1348,18 +1385,36 @@
       });
     }
 
+    function bukaPreviewFotoSidebar(url, judul, subInfo) {
+      document.getElementById("previewFotoImg").src = url;
+      document.getElementById("previewFotoJudul").textContent = judul || "Preview Foto Evidence";
+      document.getElementById("previewFotoSub").textContent = subInfo || "";
+      document.getElementById("modalPreviewFoto").classList.remove("hidden");
+    }
+
+    function tutupPreviewFotoSidebar() {
+      document.getElementById("modalPreviewFoto").classList.add("hidden");
+      document.getElementById("previewFotoImg").src = "";
+    }
+
     function formatTanggalIndo(isoDateStr) {
       if (!isoDateStr) return "";
+      const hariList = [
+        "Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"
+      ];
       const bulan = [
         "Januari", "Februari", "Maret", "April", "Mei", "Juni",
         "Juli", "Agustus", "September", "Oktober", "November", "Desember"
       ];
       const parts = isoDateStr.split("-");
       if (parts.length !== 3) return isoDateStr;
-      const tahun = parts[0];
-      const namaBulan = bulan[parseInt(parts[1], 10) - 1] || parts[1];
-      const hari = parseInt(parts[2], 10);
-      return `${hari} ${namaBulan} ${tahun}`;
+      const tahun = parseInt(parts[0], 10);
+      const bulanIdx = parseInt(parts[1], 10) - 1;
+      const tanggal = parseInt(parts[2], 10);
+      const dateObj = new Date(tahun, bulanIdx, tanggal);
+      const namaHari = hariList[dateObj.getDay()] || "";
+      const namaBulan = bulan[bulanIdx] || parts[1];
+      return `${namaHari} ${tanggal} ${namaBulan} ${tahun}`;
     }
   </script>
 </body>
