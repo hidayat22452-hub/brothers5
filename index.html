@@ -586,6 +586,7 @@
     let areaAktif = "Check In";
     let modeModalSheet = "TAMBAH";
     let cacheDataSidebar = [];
+    let sidebarFilteredRows = [];
     const stateInput = {};
 
     // Inisialisasi state per area
@@ -1070,7 +1071,14 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
 
-          const compressedBase64 = canvas.toDataURL("image/jpeg", 0.68);
+          // Pastikan ukuran base64 selalu di bawah batas karakter sel Google Sheets (50.000 karakter)
+          let quality = 0.65;
+          let compressedBase64 = canvas.toDataURL("image/jpeg", quality);
+          while (compressedBase64.length > 46000 && quality > 0.25) {
+            quality -= 0.1;
+            compressedBase64 = canvas.toDataURL("image/jpeg", quality);
+          }
+
           stateInput[areaAktif][index].evidenceBase64 = compressedBase64;
           renderFasilitas();
         };
@@ -1304,6 +1312,8 @@
         return item.status === filterStatus;
       });
 
+      sidebarFilteredRows = finalRows;
+
       if (finalRows.length === 0) {
         listContainer.innerHTML = `
           <div class="text-center py-10 text-xs text-slate-400">
@@ -1314,7 +1324,7 @@
       }
 
       listContainer.innerHTML = "";
-      finalRows.forEach((row) => {
+      finalRows.forEach((row, idx) => {
         const isClose = row.status === "CLOSE";
         const isKendala = row.status === "X";
         const namaFasilitas = (row.fasilitas || "").replace(/\n/g, " ");
@@ -1364,11 +1374,16 @@
 
             ${row.evidenceUrl ? `
               <button type="button"
-                onclick="bukaPreviewFotoSidebar('${row.evidenceUrl.replace(/'/g, "\\'")}', '${namaFasilitas.replace(/'/g, "\\'")}', '${row.area} • ${row.jamSibuk}')"
+                onclick="bukaPreviewFotoSidebar(${idx})"
                 title="Klik untuk memperbesar foto"
-                class="shrink-0 group relative w-16 h-16 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 shadow-xs bg-slate-100 dark:bg-slate-900">
-                <img src="${row.evidenceUrl}" alt="Evidence ${namaFasilitas}"
+                class="shrink-0 group relative w-16 h-16 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 shadow-xs bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
+                <img src="${row.evidenceUrl}" alt="Foto"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                <div class="hidden flex-col items-center justify-center text-[9px] text-slate-500 text-center p-1 leading-tight">
+                  <span>🖼️</span>
+                  <span>Di Sheet</span>
+                </div>
                 <span class="absolute bottom-0.5 right-0.5 bg-slate-900/70 text-white text-[9px] px-1 rounded">🔍</span>
               </button>
             ` : ""}
@@ -1385,10 +1400,14 @@
       });
     }
 
-    function bukaPreviewFotoSidebar(url, judul, subInfo) {
-      document.getElementById("previewFotoImg").src = url;
+    function bukaPreviewFotoSidebar(idx) {
+      const row = sidebarFilteredRows[idx];
+      if (!row || !row.evidenceUrl) return;
+      const judul = (row.fasilitas || "").replace(/\n/g, " ");
+      const subInfo = `${row.area} • ${row.jamSibuk}`;
+      document.getElementById("previewFotoImg").src = row.evidenceUrl;
       document.getElementById("previewFotoJudul").textContent = judul || "Preview Foto Evidence";
-      document.getElementById("previewFotoSub").textContent = subInfo || "";
+      document.getElementById("previewFotoSub").textContent = subInfo;
       document.getElementById("modalPreviewFoto").classList.remove("hidden");
     }
 
